@@ -69,6 +69,8 @@ const EXAMPLE_SENTENCES = [
   '락토 오보 식단에 맞는 고단백 간식을 찾아줘.',
   '설탕 대신 대체당을 사용한 디저트를 찾아줘.',
 ];
+// 홈에서 보여줄 예시 (2개로 줄임, 2026-12-18 사용자 요청: 홈은 카테고리 중심). 지금 데이터로 결과가 나오는 문장
+const HOME_EXAMPLES = [EXAMPLE_SENTENCES[1], EXAMPLE_SENTENCES[2]];
 // 대화 화면에서 이어서 물어볼 만한 말 (조건을 더하는 예시)
 const FOLLOW_UP_SENTENCES = ['우유 혼입 가능성도 없는 제품으로 보여줘.', '가격 낮은 순으로 보여줘.', '처음부터 다시 찾기'];
 
@@ -376,7 +378,7 @@ function searchForm({ value = '', id = 'search', placeholder = '상품명 또는
 /** 로고 (12 문서 2장 B안 '실루엣 바이트'). 그림 파일이 없을 때도 글자로 보이도록 alt를 둔다 */
 function brandLogo({ href = '#/', size = 'md' } = {}) {
   return `<a class="logo logo--${size}" href="${href}" aria-label="Greating 처음 화면">
-    <img class="logo__img" src="assets/logo/greating-wordmark.svg" alt="Greating" width="104" height="25">
+    <img class="logo__img" src="assets/logo/greating-wordmark.svg" alt="Greating" width="107" height="26">
   </a>`;
 }
 
@@ -514,40 +516,36 @@ function renderHome({ products, quick, quickCount, quickHref, chatCount = 0 }) {
     && ['snack_treat', 'bakery_dessert'].includes(productGroup(p))), 'sugar');
 
   return `
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="hero__eyebrow">식품 성분 검색</p>
-      <h1 id="hero-title">내 몸과 식단에 맞는 음식,<br>AI와 함께 찾아요</h1>
-      <p class="lead">원하는 식단과 성분 조건을 자유롭게 이야기해 보세요.</p>
-      ${chatComposer({ id: 'home-chat' })}
-      ${chatCount ? '<a class="resume-link" href="#/chat">이어서 대화하기 ›</a>' : ''}
-      <div class="suggestions" aria-label="이렇게 물어보세요">
-        <p class="suggestions__title">이렇게 물어보세요</p>
-        ${exampleList()}
-      </div>
-      <p class="demo-note">지금은 실제 AI 모델이 연결되어 있지 않은 <strong>규칙 기반 시연판</strong>이에요.
-        문장에서 식단·당류·알레르기·카테고리 낱말을 찾아 조건으로 바꾸고, 상품 판정은 정해진 규칙으로 해요.</p>
-    </section>
-
-    <section class="home-section" aria-labelledby="diet-title">
-      <div class="section-head"><h2 id="diet-title">식단 바로가기</h2><a class="more-link" href="#/guide">식단 유형 설명</a></div>
-      <div class="chip-row chip-row--scroll">
-        ${DIET_KEYS.map((key) => `<a class="chip chip--link" href="${searchHash({ ...emptyConditions(), diet: key })}">${esc(dietShort(key))}</a>`).join('')}
+    <section class="hero hero--compact" aria-labelledby="hero-title">
+      <h1 id="hero-title">내 몸과 식단에 맞는 음식, AI와 함께 찾아요</h1>
+      <p class="lead small">원하는 식단과 성분 조건을 자유롭게 이야기해 보세요.</p>
+      ${chatComposer({ id: 'home-chat', variant: 'compact' })}
+      <div class="hero-examples" aria-label="예시 문장">
+        ${chatCount ? '<a class="chip chip--link" href="#/chat">이어서 대화하기 ›</a>' : ''}
+        ${HOME_EXAMPLES.map((text) => `<button type="button" class="chip" data-action="chat-example" data-text="${esc(text)}">${esc(text)}</button>`).join('')}
       </div>
     </section>
 
-    <section class="home-section" aria-labelledby="cat-title">
+    <section class="home-section home-section--cats" aria-labelledby="cat-title">
       <div class="section-head"><h2 id="cat-title">카테고리</h2><a class="more-link" href="#/category">전체 ${products.length}개</a></div>
       <div class="category-grid">
         ${categoryGroupKeys().map((g) => `
           <a class="category-tile" href="${categoryHash(emptyConditions(), g)}">
-            <span class="category-tile__icon">${categoryIcon(g, 26)}</span>
+            <span class="category-tile__icon" data-cat="${g}">${categoryIcon(g, 28)}</span>
             <span class="category-tile__name">${esc(categoryGroupLabel(g))}</span>
             <span class="category-tile__count ${counts[g] ? '' : 'is-empty'}">${counts[g] || 0}</span>
           </a>`).join('')}
       </div>
       <h3 class="mini-title">상품이 많은 분류</h3>
       <div class="chip-row chip-row--scroll">
-        ${bigSubs.map((sub) => `<a class="chip chip--link" href="${searchHash(withCategory(emptyConditions(), groupOfSub(sub), sub))}">${esc(subcategoryLabel(sub))} <span class="chip__count">${subCounts[sub]}</span></a>`).join('')}
+        ${bigSubs.map((sub) => `<a class="chip chip--link" href="${searchHash(withCategory(emptyConditions(), groupOfSub(sub), sub))}"><span class="cat-dot" data-cat="${groupOfSub(sub)}">${categoryIcon(groupOfSub(sub), 14)}</span>${esc(subcategoryLabel(sub))} <span class="chip__count">${subCounts[sub]}</span></a>`).join('')}
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="diet-title">
+      <div class="section-head"><h2 id="diet-title">식단 바로가기</h2><a class="more-link" href="#/guide">식단 유형 설명</a></div>
+      <div class="chip-row chip-row--scroll">
+        ${DIET_KEYS.map((key) => `<a class="chip chip--link" href="${searchHash({ ...emptyConditions(), diet: key })}">${esc(dietShort(key))}</a>`).join('')}
       </div>
     </section>
 
@@ -771,7 +769,7 @@ function categoryAccordion({ c, counts, openGroup, mode }) {
         <h2 class="cat-group__title">
           <button type="button" class="cat-group__head" data-action="cat-toggle" data-value="${g}"
             aria-expanded="${open}" aria-controls="cat-${mode}-${g}">
-            <span class="cat-group__icon">${categoryIcon(g)}</span>
+            <span class="cat-group__icon" data-cat="${g}">${categoryIcon(g)}</span>
             <span class="cat-group__name">${esc(categoryGroupLabel(g))}</span>
             ${countText(counts.groupMatched[g] || 0, gTotal)}
             <span class="cat-group__chev">${open ? UI_ICON.chevronUp : UI_ICON.chevronDown}</span>

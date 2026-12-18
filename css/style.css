@@ -42,10 +42,10 @@
   --secondary-text: var(--brand);
 
   /* 배경과 글자 */
-  --bg: #F1F7E6;             /* 페이지 바탕: 연한 연두 */
-  --bg-sub: #E2EFCF;         /* 구역 바탕, 넓은 화면의 앱 바깥 */
+  --bg: #FFFFFF;             /* 페이지 바탕: 흰색 (2026-12-18 연두 → 흰색, 08 문서 13.6) */
+  --bg-sub: #F4F6F1;         /* 넓은 화면의 앱 바깥, 옅은 구역 */
   --surface: #FFFFFF;        /* 카드·입력창·시트 */
-  --surface-sub: #EEF3E6;    /* 흰 카드 안의 옅은 면 (칩·검색창 바탕) */
+  --surface-sub: #F2F4EF;    /* 옅은 면 (칩·검색창 바탕, 구역 구분선) */
   --ivory: #FBF8F0;          /* 조건 요약 상자 */
   --beige: #F1EADB;          /* 보조 면 */
   --ink: #22342A;
@@ -63,6 +63,8 @@
   --cross-text: #7A4A00;     --cross-bg: #FFF3DC;     --cross-border: #A86F0A;
   --notvegan-text: #37474F;  --notvegan-bg: #ECEFF1;
   --toast-link: #B9E08A;
+  --logo-dark: #084D21;      /* 로고 글자 초록 (그림 파일 안에서만) */
+  --logo-lime: #85C010;      /* 로고 e·a 연두 (장식 전용, 흰 바탕 대비 2.2) */
 
   /* 글자 크기 */
   --fs-caption: 12px;
@@ -170,7 +172,7 @@ body[data-page="home"] .appbar__inner { padding-left: var(--page-pad); }
 .appbar__search .search-input { min-height: 40px; background: var(--surface-sub); border-color: transparent; }
 .appbar__search .search-submit { min-height: 40px; padding: 0 var(--s3); }
 .logo { flex: 1; display: flex; align-items: center; min-height: var(--tap); text-decoration: none; }
-.logo__img { display: block; height: 25px; width: auto; }
+.logo__img { display: block; height: 26px; width: auto; }
 body[data-page="chat"] .appbar__inner { padding-left: var(--page-pad); gap: var(--s2); }
 .demo-tag { font-size: 11px; font-weight: 700; color: var(--brand); background: var(--surface); border: 1px solid var(--brand);
   border-radius: var(--r-badge); padding: 2px 6px; white-space: nowrap; }
@@ -326,7 +328,7 @@ body[data-page="product"] .tabbar { display: none; }
 .art--cmp { width: 100%; }
 
 /* ---------- 9. 홈 ---------- */
-.hero { padding: var(--s6) var(--page-pad) var(--s4); background: linear-gradient(180deg, var(--bg-sub), var(--bg) 70%); }
+.hero { padding: var(--s6) var(--page-pad) var(--s4); background: var(--bg); }
 .hero__eyebrow { font-size: var(--fs-caption); font-weight: 700; color: var(--brand); letter-spacing: .02em; margin-bottom: var(--s1); }
 .hero h1 { font-size: var(--fs-h1); line-height: 1.35; color: var(--text); }
 .hero .lead { margin: var(--s2) 0 var(--s4); color: var(--text-sub); font-size: var(--fs-sm); }
@@ -794,7 +796,7 @@ button.cond-chip:hover { background: var(--brand-hover); }
 .msg--assistant .hidden-note { margin: 0; }
 .chat-dock { position: fixed; left: 50%; transform: translateX(-50%); width: 100%; max-width: var(--app-width);
   bottom: calc(var(--tabbar-h) + var(--safe-bottom)); z-index: 25; padding: var(--s2) var(--page-pad) var(--s2);
-  background: linear-gradient(180deg, rgba(241, 247, 230, 0), var(--bg) 18px); }
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), var(--bg) 18px); }
 .follow-ups { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--page-pad)) var(--s2); padding: 0 var(--page-pad); }
 .follow-ups::-webkit-scrollbar { display: none; }
 .follow-ups .chip { flex: none; min-height: 32px; font-size: 13px; background: var(--surface); border-color: var(--border); }
@@ -819,3 +821,35 @@ button.cond-chip:hover { background: var(--brand-hover); }
   .desk-intro__msg { font-size: var(--fs-h2); font-weight: 700; line-height: 1.45; color: var(--brand); }
   .desk-intro__note { font-size: var(--fs-sm); line-height: 1.6; color: var(--text-sub); }
 }
+
+/* 13.6 흰 바탕 · 카테고리 색 · 카테고리 중심 홈 (2026-12-18 사용자 요청으로 조정, 08 문서 13.6) */
+[data-cat="bakery_dessert"]  { --cat-bg: #FFEEDB; --cat-fg: #A3540F; }
+[data-cat="ready_meal"]      { --cat-bg: #F3E9E0; --cat-fg: #7A4A26; }
+[data-cat="noodle_bunsik"]   { --cat-bg: #FFF3C4; --cat-fg: #7F5C00; }
+[data-cat="snack_treat"]     { --cat-bg: #FFE4F0; --cat-fg: #A92B63; }
+[data-cat="dairy_alt"]       { --cat-bg: #E4EAFF; --cat-fg: #2F4DAE; }
+[data-cat="drink"]           { --cat-bg: #D9F4F0; --cat-fg: #0B6E64; }
+[data-cat="kimchi_side"]     { --cat-bg: #FFE4E1; --cat-fg: #B0261C; }
+[data-cat="deli_salad"]      { --cat-bg: #E5F5DA; --cat-fg: #3A7419; }
+[data-cat="sauce_seasoning"] { --cat-bg: #EFE8F8; --cat-fg: #6A3D9A; }
+[data-cat="baby_food"]       { --cat-bg: #E2F3FF; --cat-fg: #0A6694; }
+.category-tile__icon[data-cat], .cat-group__icon[data-cat], .cat-dot[data-cat] { background: var(--cat-bg); color: var(--cat-fg); }
+.category-tile__icon[data-cat] { width: 60px; height: 60px; border-radius: 18px; }
+.category-tile:hover .category-tile__icon[data-cat], .category-tile:active .category-tile__icon[data-cat] { background: var(--cat-bg); color: var(--cat-fg); box-shadow: inset 0 0 0 2px var(--cat-fg); }
+.cat-group.is-open .cat-group__icon[data-cat] { background: var(--cat-fg); color: #fff; }
+.cat-group__icon[data-cat] { border-radius: 12px; }
+.cat-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; flex: none; }
+.cat-dot svg { width: 14px; height: 14px; }
+
+.hero--compact { padding: var(--s4) var(--page-pad) var(--s3); border-bottom: 8px solid var(--surface-sub); }
+.hero--compact h1 { font-size: var(--fs-h3); line-height: 1.4; }
+.hero--compact .lead { margin: 2px 0 var(--s3); }
+.composer--compact { border-radius: var(--r-pill); padding: 4px 4px 4px var(--s4); align-items: center; }
+.composer--compact .composer__input { min-height: 0; }
+.hero-examples { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; margin: var(--s2) calc(-1 * var(--page-pad)) 0; padding: 0 var(--page-pad); }
+.hero-examples::-webkit-scrollbar { display: none; }
+.hero-examples .chip { flex: none; min-height: 32px; font-size: 13px; background: var(--surface-sub); border-color: transparent; }
+.home-section--cats { padding-top: var(--s4); }
+.home-section--cats h2 { font-size: var(--fs-h2); }
+.home-section--cats .category-grid { gap: var(--s4) var(--s1); }
+.chip--link .cat-dot { margin-left: -4px; }

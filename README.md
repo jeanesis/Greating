@@ -38,7 +38,7 @@ python3 -m http.server 8000
 
 | 주소 | 화면 |
 |-----|-----|
-| `#/` | 홈: 대화 입력창("어떤 음식을 찾고 있나요?"), 예시 문장 4개, 식단 바로가기, 카테고리, 자주 찾는 조건, 둘러보기 메뉴, 상품 묶음 |
+| `#/` | 홈: 한 줄 대화 입력창("어떤 음식을 찾고 있나요?")과 예시 2개, **카테고리(대분류 10개, 색 아이콘)**, 상품이 많은 분류, 식단 바로가기, 자주 찾는 조건, 둘러보기 메뉴, 상품 묶음 |
 | `#/chat` | 대화로 찾기: 질문 → 도우미 답변(이해한 조건 · 바뀐 조건 · 안내) → 상품 카드 → [목록으로 모두 보기]. 아래 고정 입력창 (Enter 보내기, Shift+Enter 줄바꿈), 상단 [새 대화]·[탐색] |
 | `#/category?...` | 카테고리: 대분류 10개 → 중분류 70개 |
 | `#/search?...` | 상품 목록: 필터 시트, 카테고리 경로, 적용 조건 칩, 정렬, 2열 상품 카드 |
@@ -138,4 +138,4 @@ node tests/unit.test.js
 
 ## 라이선스 메모
 
-Pretendard 폰트는 SIL Open Font License 1.1을 따릅니다 (`assets/fonts/Pretendard-LICENSE.txt`). 로고는 Pretendard Bold 글자 윤곽에 직접 그린 e·a를 더해 만들었습니다.
+Pretendard 폰트는 SIL Open Font License 1.1을 따릅니다 (`assets/fonts/Pretendard-LICENSE.txt`). 로고(`assets/logo/`)는 프로젝트 담당자가 정한 로고 그림을 벡터로 옮긴 것입니다.
