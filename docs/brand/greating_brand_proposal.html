@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greating 브랜드 리뉴얼 시안 (승인 대기)</title>
+<style>
+@font-face { font-family: Pretendard; font-weight: 400; src: url(fonts/Pretendard-Regular.subset.woff2) format('woff2'), url(../../assets/fonts/Pretendard-Regular.subset.woff2) format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 500; src: url(fonts/Pretendard-Medium.subset.woff2) format('woff2'), url(../../assets/fonts/Pretendard-Medium.subset.woff2) format('woff2'); }
+@font-face { font-family: Pretendard; font-weight: 700; src: url(fonts/Pretendard-Bold.subset.woff2) format('woff2'), url(../../assets/fonts/Pretendard-Bold.subset.woff2) format('woff2'); }
+:root {
+  --bg: #F1F7E6; --bg-sub: #E2EFCF; --surface: #FFFFFF; --ivory: #FBF8F0; --beige: #F1EADB;
+  --brand: #1E5631; --brand-hover: #163F24; --brand-soft: #DCEBD0; --leaf: #8CC63F;
+  --text: #1B2A20; --text-sub: #4A5A4F; --placeholder: #66736A; --border: #C7D3C0; --border-strong: #7C8A80;
+  --free-text: #1A6B3C; --free-bg: #E6F4EA; --free-border: #2E8B57;
+  --contains-text: #A3221B; --contains-bg: #FCE8E6; --contains-border: #C5362D;
+  --cross-text: #7A4A00; --cross-bg: #FFF3DC; --cross-border: #A86F0A;
+  --unknown-text: #4F565B; --unknown-bg: #F1F3F4; --unknown-border: #80868B;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Pretendard, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 56px 0 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+h3 { font-size: 17px; margin: 24px 0 8px; }
+p, li { font-size: 15px; }
+.lead { color: var(--text-sub); margin: 0 0 16px; }
+.status { display: inline-block; padding: 4px 10px; border: 1.5px dashed var(--cross-border); border-radius: 6px; background: var(--cross-bg); color: var(--cross-text); font-size: 13px; font-weight: 700; }
+.note { font-size: 13px; color: var(--text-sub); }
+.card { background: var(--surface); border-radius: 16px; padding: 20px; box-shadow: 0 1px 0 rgba(30,86,49,.06); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.stage { border-radius: 16px; padding: 28px 20px; display: grid; place-items: center; min-height: 150px; }
+.stage--lime { background: var(--bg); border: 1px solid var(--border); }
+.stage--white { background: #fff; border: 1px solid var(--border); }
+.stage--green { background: var(--brand); }
+.stage svg { width: min(100%, 420px); height: auto; display: block; }
+.stage--sm svg { width: 200px; }
+.concept-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.concept-head .tag { font-size: 13px; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 2px 10px; border-radius: 999px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #E5EBE1; vertical-align: top; }
+th { background: #F7FAF2; font-weight: 700; }
+.detail-list { margin: 0; padding-left: 20px; }
+.detail-list li { margin: 6px 0; }
+.zoom { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.zoom figure { margin: 0; text-align: center; font-size: 12px; color: var(--text-sub); }
+.zoom .px { display: block; margin: 0 auto 6px; image-rendering: pixelated; }
+.tab-mock { display: flex; align-items: center; gap: 8px; background: #DEE1E6; padding: 8px 10px 0; border-radius: 10px 10px 0 0; }
+.tab-mock span { background: #fff; border-radius: 8px 8px 0 0; padding: 6px 12px; font-size: 12px; display: flex; gap: 6px; align-items: center; }
+/* 앱 헤더 미리보기 */
+.appbar-mock { background: var(--surface); border-radius: 14px; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid var(--border); }
+.appbar-mock .logo svg { height: 26px; width: auto; display: block; }
+.appbar-mock .icons { display: flex; gap: 10px; color: var(--text-sub); font-size: 13px; }
+/* 색 */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sw { background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid #E5EBE1; font-size: 12px; }
+.sw b { display: block; font-size: 13px; }
+.sw .chip { height: 56px; }
+.sw div:last-child { padding: 8px 10px; }
+.ok { color: var(--free-text); font-weight: 700; }
+.bad { color: var(--contains-text); font-weight: 700; }
+/* 상태 배지 */
+.badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { display: inline-flex; gap: 4px; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 500; border: 1.5px solid; }
+.b-free { color: var(--free-text); background: var(--free-bg); border-color: var(--free-border); }
+.b-contains { color: var(--contains-text); background: var(--contains-bg); border-color: var(--contains-border); }
+.b-cross { color: var(--cross-text); background: var(--cross-bg); border-color: var(--cross-border); }
+.b-unknown { color: var(--unknown-text); background: var(--unknown-bg); border-color: var(--unknown-border); border-style: dashed; }
+.b-verified { color: var(--text); background: #fff; border-color: var(--border-strong); }
+.btn-mock { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+.btn-mock.primary { background: var(--brand); color: #fff; }
+.btn-mock.soft { background: var(--brand-soft); color: var(--brand); }
+.chip-sel { display: inline-flex; padding: 6px 12px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 500; }
+.chip-off { display: inline-flex; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--text); border: 1px solid var(--border-strong); font-size: 13px; }
+/* 폰 목업 */
+.phones { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.phone { width: 300px; height: 620px; border-radius: 36px; background: #111; padding: 10px; box-shadow: 0 10px 30px rgba(30,60,40,.18); flex: none; }
+.screen { width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: var(--bg); position: relative; display: flex; flex-direction: column; font-size: 12px; }
+.s-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 6px; }
+.s-top svg { height: 20px; width: auto; }
+.s-top .ic { display: flex; gap: 8px; }
+.ic i { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; font-style: normal; font-size: 13px; color: var(--brand); }
+.s-body { flex: 1; overflow: hidden; padding: 6px 14px; }
+.s-nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid #E5EBE1; padding: 6px 0 10px; text-align: center; font-size: 10px; color: var(--text-sub); }
+.s-nav b { color: var(--brand); }
+.hero-title { font-size: 19px; font-weight: 700; line-height: 1.35; margin: 18px 0 4px; }
+.hero-sub { color: var(--text-sub); font-size: 11.5px; margin: 0 0 12px; }
+.ai-box { background: #fff; border-radius: 20px; padding: 12px; box-shadow: 0 2px 0 rgba(30,86,49,.08), 0 0 0 1.5px var(--brand) inset; }
+.ai-box .ph { color: var(--placeholder); font-size: 13px; min-height: 44px; }
+.ai-box .row { display: flex; justify-content: space-between; align-items: center; }
+.ai-box .send { width: 32px; height: 32px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.mode { font-size: 10px; color: var(--text-sub); background: var(--bg); border-radius: 999px; padding: 2px 8px; }
+.ex { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px; margin: 6px 0; font-size: 11.5px; }
+.sec-t { font-weight: 700; font-size: 12.5px; margin: 14px 0 6px; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.quick span { background: #fff; border: 1px solid var(--border-strong); border-radius: 999px; padding: 4px 9px; font-size: 11px; }
+.cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-size: 10px; }
+.cats span i { display: block; margin: 0 auto 3px; width: 34px; height: 34px; border-radius: 50%; background: #fff; }
+.bubble-u { margin-left: auto; max-width: 80%; background: var(--brand); color: #fff; padding: 8px 11px; border-radius: 16px 16px 4px 16px; margin-top: 10px; width: fit-content; }
+.bubble-a { max-width: 92%; margin-top: 10px; }
+.bubble-a .who { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 11px; margin-bottom: 4px; }
+.bubble-a .who .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--brand-soft); display: grid; place-items: center; }
+.bubble-a .txt { background: #fff; border-radius: 4px 16px 16px 16px; padding: 8px 11px; }
+.cond { background: var(--ivory); border: 1px solid var(--beige); border-radius: 12px; padding: 7px 9px; margin-top: 6px; }
+.cond .t { font-size: 10px; color: var(--text-sub); font-weight: 700; }
+.cond .cs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.cond .cs span { background: #fff; border: 1px solid var(--border-strong); border-radius: 999px; padding: 1px 7px; font-size: 10.5px; }
+.cond .cs span.new { border: 1.5px solid var(--brand); color: var(--brand); font-weight: 700; }
+.pcards { display: flex; gap: 6px; margin-top: 6px; }
+.pcard { flex: none; width: 104px; background: #fff; border-radius: 12px; padding: 6px; font-size: 10.5px; }
+.pcard i { display: block; height: 54px; border-radius: 8px; background: var(--beige); margin-bottom: 4px; }
+.composer { background: #fff; border-top: 1px solid #E5EBE1; padding: 8px 10px 12px; }
+.composer .in { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 18px; padding: 8px 8px 8px 12px; color: var(--placeholder); }
+.composer .in .send { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; }
+.composer .hint { font-size: 9.5px; color: var(--text-sub); margin-top: 4px; text-align: center; }
+.pc { width: 100%; max-width: 760px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-sub); display: grid; grid-template-columns: 1fr 260px; gap: 24px; padding: 24px 32px; align-items: center; }
+.pc .phone { width: 240px; height: 460px; border-radius: 30px; }
+.pc .left h4 { margin: 8px 0 6px; font-size: 20px; }
+.pc .left p { font-size: 13px; color: var(--text-sub); margin: 0 0 6px; }
+.qr { width: 72px; height: 72px; background: repeating-linear-gradient(45deg,#1E5631 0 4px,#fff 4px 8px); border-radius: 6px; margin-top: 8px; }
+.decide td:first-child { font-weight: 700; width: 36px; }
+@media (max-width: 760px) { .pc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <span class="status">시안 · 승인 대기 (2026-12-18)</span>
+  <h1 style="margin-top:12px">Greating 브랜드 리뉴얼 시안</h1>
+  <p class="lead">Mindful Eating → <strong>Greating</strong>. 로고 시안 2개, 새 색 체계, 앱 형태의 모바일 화면 방향입니다. 고르기 전까지 앱 파일은 바꾸지 않았습니다.<br>
+  설명 문서: <code>docs/12_brand_renewal_proposal.md</code></p>
+
+  <!-- ============ 로고 ============ -->
+  <h2>1. 로고 시안</h2>
+  <p class="lead">공식 표기는 <strong>Greating</strong> (G만 대문자). e는 입을 벌린 옆얼굴, a는 사과입니다. 나머지 글자는 Pretendard입니다. 확정 후에는 글자까지 모두 윤곽선(path)으로 바꾼 SVG로 만듭니다.</p>
+
+  <div class="card" style="margin-top:16px">
+    <div class="concept-head"><h3 style="margin:0">A안 · 라인 페이스</h3><span class="tag">선(모노라인) · 가볍고 세련됨</span></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="stage stage--lime" data-logo="A"></div>
+      <div class="stage stage--green" data-logo="A" data-tone="reverse"></div>
+    </div>
+    <ul class="detail-list" style="margin-top:12px">
+      <li><strong>e 얼굴:</strong> e의 둥근 몸통이 머리, 오른쪽 위 어깨가 이마에서 <strong>둥근 코</strong>로 튀어나오고, 가로획이 윗입술입니다. e의 열린 부분이 그대로 <strong>벌린 입</strong>이 되고, 끝이 살짝 말려 올라간 획이 아랫입술입니다. e의 위쪽 빈 공간(카운터)이 아몬드 모양 <strong>눈</strong>이 되도록 점 하나를 넣었습니다.</li>
+      <li><strong>a 사과:</strong> 한 층짜리 a(ɑ)의 몸통 위쪽 가운데를 오목하게 눌러 사과의 윗모양을 만들고, 그 자리에서 꼭지와 연두색 잎이 올라옵니다. 오른쪽 세로획은 그대로 두어 a로 읽힙니다.</li>
+      <li><strong>조화·가독성:</strong> 나머지 글자를 Pretendard Medium(획 두께가 e·a 선과 비슷)으로 맞췄습니다. 획이 가늘어 글자가 가볍고 정돈돼 보입니다. 큰 크기(제목·발표 첫 장)에서 가장 예쁩니다.</li>
+      <li><strong>약점:</strong> 24px보다 작으면 눈 점과 입 모양이 뭉개집니다. 파비콘은 따로 굵게 다듬은 e를 씁니다 (아래).</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="concept-head"><h3 style="margin:0">B안 · 실루엣 바이트</h3><span class="tag">면(채움) · 또렷하고 귀여움</span></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="stage stage--lime" data-logo="B"></div>
+      <div class="stage stage--green" data-logo="B" data-tone="reverse"></div>
+    </div>
+    <ul class="detail-list" style="margin-top:12px">
+      <li><strong>e 얼굴:</strong> 꽉 찬 e를 머리 실루엣으로 보고, 오른쪽에 <strong>코</strong>를 돌출시키고 e의 열린 부분을 쐐기 모양으로 깊게 파서 <strong>한입 베어 물려는 입</strong>으로 만들었습니다. e의 카운터는 그대로 두어 글자로 읽힙니다.</li>
+      <li><strong>a 사과:</strong> 꽉 찬 사과 모양 몸통(위가 오목한 두 둥근 볼)에 a의 둥근 구멍을 뚫고, 오른쪽을 곧게 내려 a의 기둥으로 씁니다. 꼭지와 연두색 잎은 A안과 같습니다.</li>
+      <li><strong>조화·가독성:</strong> 나머지 글자를 Pretendard Bold로 맞췄습니다. 굵은 면이라 작은 크기와 연두 배경에서도 또렷합니다. "귀엽지만 유치하지 않게"에는 이쪽이 더 가깝습니다.</li>
+      <li><strong>약점:</strong> 면이 무거워 긴 문장 옆에서는 로고가 도드라집니다. 입 쐐기가 커서 처음엔 "팩맨"처럼 보일 수 있어, 코를 둥글게 해서 사람 옆얼굴로 읽히게 했습니다.</li>
+    </ul>
+  </div>
+
+  <h3>웹사이트 헤더 적용 예시 (앱 상단 바, 높이 26px)</h3>
+  <div class="grid2">
+    <div><p class="note">A안</p><div class="appbar-mock"><span class="logo" data-logo="A" data-size="header"></span><span class="icons">✎ 새 대화 · ☰ 탐색</span></div></div>
+    <div><p class="note">B안</p><div class="appbar-mock"><span class="logo" data-logo="B" data-size="header"></span><span class="icons">✎ 새 대화 · ☰ 탐색</span></div></div>
+  </div>
+
+  <h3>파비콘 (16 · 32 · 48px, 실제 픽셀 크기로 그린 뒤 4배 확대해서 보여줌)</h3>
+  <div class="grid2">
+    <div class="card"><p class="note" style="margin-top:0">A안: 얼굴 e (파비콘용으로 선을 굵게, 눈 점 키움)</p><div class="zoom" data-fav="A"></div></div>
+    <div class="card"><p class="note" style="margin-top:0">B안: 얼굴 e (실루엣 그대로)</p><div class="zoom" data-fav="B"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><p class="note" style="margin-top:0">참고: 사과 a를 파비콘으로 쓸 때 (B안 모양)</p><div class="zoom" data-fav="apple"></div></div>
+    <div class="card"><p class="note" style="margin-top:0">브라우저 탭에서 보이는 모습 (실제 16px)</p>
+      <div class="tab-mock"><span data-tab="A">Greating</span><span data-tab="B">Greating</span><span data-tab="apple">Greating</span></div></div>
+  </div>
+
+  <h3>두 안 비교</h3>
+  <table>
+    <tr><th></th><th>A안 · 라인 페이스</th><th>B안 · 실루엣 바이트</th></tr>
+    <tr><td>첫인상</td><td>세련됨, 가벼움, 에디토리얼</td><td>친근함, 또렷함, 푸드테크 스티커</td></tr>
+    <tr><td>얼굴로 읽히는 정도</td><td>눈 점 덕분에 높음 (큰 크기)</td><td>코·입 실루엣으로 높음 (모든 크기)</td></tr>
+    <tr><td>사과로 읽히는 정도</td><td>보통 (윤곽선)</td><td>높음 (꽉 찬 사과)</td></tr>
+    <tr><td>작은 크기 (파비콘·앱 상단 바)</td><td>따로 굵게 다듬어야 함</td><td>그대로 씀</td></tr>
+    <tr><td>추천</td><td>발표 첫 장·포스터용 보조 로고</td><td><strong>주 로고로 추천</strong></td></tr>
+  </table>
+  <p class="note">두 안을 섞는 것도 됩니다. 예: 주 로고는 B안, 발표 표지 같은 큰 그래픽에는 A안.</p>
+
+  <!-- ============ 색 ============ -->
+  <h2>2. 색 체계 제안</h2>
+  <p class="lead">파란 Primary(#0B67A0)는 그만 씁니다. 짙은 녹색이 버튼·선택·링크·로고를 맡고, 페이지 바탕은 연한 연두, 카드·입력창은 흰색, 보조로 아이보리·베이지를 씁니다. 대비율은 실제로 계산했습니다 (WCAG AA: 일반 글자 4.5 이상, 큰 글자·테두리 3 이상).</p>
+  <div class="swatches" id="swatches"></div>
+
+  <h3>상태 표시는 그대로 유지 (색 + 글자 + 아이콘 + 테두리)</h3>
+  <div class="card">
+    <div class="badges">
+      <span class="badge b-free">✓ 비건 · 인증</span>
+      <span class="badge b-free">✓ 우유 미포함</span>
+      <span class="badge b-contains">● 우유 포함</span>
+      <span class="badge b-cross">⚠︎ 우유 혼입 가능</span>
+      <span class="badge b-unknown">? 정보 확인 불가</span>
+      <span class="badge b-verified">✓ 검증 완료</span>
+    </div>
+    <p class="note" style="margin-bottom:0">상태 색 값과 모양은 08 문서 1.3·8장 그대로입니다. 대비: 미포함 5.76 · 포함 6.36 · 혼입 6.81 · 확인 불가 6.70 (모두 AA 통과).</p>
+  </div>
+
+  <h3>주의: 브랜드 녹색과 "비건·미포함" 녹색이 비슷함</h3>
+  <div class="card">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <span class="btn-mock primary">검색 결과 보기</span>
+      <span class="chip-sel">● 비건</span>
+      <span class="chip-off">락토 오보</span>
+      <span class="badge b-free">✓ 비건 · 인증</span>
+    </div>
+    <p class="note" style="margin-bottom:0">브랜드 녹색이 늘어나면 "초록 = 안전"으로 잘못 읽힐 수 있습니다. 그래서 역할을 모양으로 나눕니다: <strong>브랜드 녹색은 꽉 찬 버튼·선택 칩(둥근 알약 모양, 흰 글자)</strong>에만, <strong>상태 녹색은 연한 바탕 + 테두리 + ✓ + 글자가 있는 사각 배지</strong>에만 씁니다. 연두(#8CC63F)는 대비가 낮아(흰 바탕 2.05) 로고 잎·장식에만 쓰고 글자나 상태에는 쓰지 않습니다. → 결정 항목 3</p>
+  </div>
+
+  <!-- ============ 화면 ============ -->
+  <h2>3. 앱 형태의 모바일 화면 방향</h2>
+  <p class="lead">첫 화면 가운데에 대화형 입력창을 두고, 검색하면 결과 목록이 아니라 대화 화면으로 갑니다. 지금은 AI 모델이 아니라 <strong>키워드 규칙</strong>으로 조건을 읽으므로, 화면에 그렇게 표시합니다.</p>
+  <div class="phones">
+    <div class="phone"><div class="screen">
+      <div class="s-top"><span data-logo="B" data-size="phone"></span><span class="ic"><i>☰</i></span></div>
+      <div class="s-body">
+        <p class="hero-title">내 몸과 식단에 맞는 음식,<br>대화로 찾아요</p>
+        <p class="hero-sub">원재료·알레르기·당류 정보를 출처와 함께</p>
+        <div class="ai-box">
+          <div class="ph"><strong style="color:var(--text)">어떤 음식을 찾고 있나요?</strong><br>원하는 식단과 성분 조건을 자유롭게 이야기해 보세요.</div>
+          <div class="row"><span class="mode">규칙 기반 시연판</span><span class="send">↑</span></div>
+        </div>
+        <span class="ex">비건이면서 당류가 낮은 초콜릿을 찾아줘.</span>
+        <span class="ex">우유와 땅콩이 들어가지 않은 간식을 추천해줘.</span>
+        <div class="sec-t">식단 바로가기</div>
+        <div class="quick"><span>비건</span><span>락토 오보</span><span>페스코</span><span>저당</span><span>무가당</span></div>
+        <div class="sec-t">인기 카테고리</div>
+        <div class="cats"><span><i></i>과자·간식</span><span><i></i>유제품</span><span><i></i>음료</span><span><i></i>면·분식</span><span><i></i>베이커리</span></div>
+      </div>
+      <div class="s-nav"><b>● 홈</b><span>탐색</span><span>대화</span><span>비교</span><span>안내</span></div>
+    </div></div>
+
+    <div class="phone"><div class="screen">
+      <div class="s-top"><span data-logo="B" data-size="phone"></span><span class="ic"><i>✎</i><i>☰</i></span></div>
+      <div class="s-body">
+        <div class="bubble-u">비건이고 당류가 낮은 초콜릿을 찾아줘.</div>
+        <div class="bubble-a"><div class="who"><span class="dot" data-mini="B"></span>Greating 검색 도우미 <span class="mode">규칙 기반</span></div>
+          <div class="txt">비건이면서 저당 기준을 만족하는 초콜릿을 찾았어요.
+            <div class="cond"><div class="t">이렇게 이해했어요</div><div class="cs"><span>과자·간식 › 초콜릿</span><span>비건</span><span>저당</span></div></div>
+          </div></div>
+        <div class="bubble-u">우유 혼입 가능성도 없는 제품으로 보여줘.</div>
+        <div class="bubble-a"><div class="who"><span class="dot" data-mini="B"></span>Greating 검색 도우미</div>
+          <div class="txt">기존 조건에 우유 제외를 더했어요. 혼입 가능 제품은 아직 따로 거르지 못해 ⚠ 표시로 알려 드려요.
+            <div class="cond"><div class="t">지금 조건</div><div class="cs"><span>초콜릿</span><span>비건</span><span>저당</span><span class="new">+ 우유 제외</span></div></div>
+            <div class="pcards"><div class="pcard"><i></i>다크초콜릿 72%<br><b>3,500원</b></div><div class="pcard"><i></i>오트밀크 초콜릿<br><b>4,200원</b></div></div>
+          </div></div>
+      </div>
+      <div class="composer"><div class="in">이어서 물어보세요<span class="send">↑</span></div><div class="hint">Enter 보내기 · Shift+Enter 줄바꿈</div></div>
+    </div></div>
+  </div>
+  <p class="note">대화 예시는 화면 모양을 보여주려는 그림이고 실제 검색 결과가 아닙니다. "혼입 가능성 제외"는 지금 필터 규칙에 없는 조건이라, 이번 단계에서는 위처럼 솔직하게 안내만 하는 것을 제안합니다 (결정 항목 6).</p>
+
+  <h3>PC에서 볼 때</h3>
+  <div class="pc">
+    <div class="left"><span data-logo="B" data-size="header"></span>
+      <h4>내 몸과 식단에 맞는 음식을<br>AI와 함께 찾아요</h4>
+      <p>오른쪽은 실제 모바일 화면과 같은 앱입니다. 스마트폰으로 열면 화면 전체로 보여요.</p>
+      <div class="qr"></div><p class="note">발표용 QR 자리 (배포 주소가 생기면)</p></div>
+    <div class="phone"><div class="screen"><div class="s-top"><span data-logo="B" data-size="phone"></span></div><div class="s-body"><p class="hero-title" style="font-size:15px">어떤 음식을 찾고 있나요?</p><div class="ai-box"><div class="ph">원하는 식단과 성분 조건을…</div></div></div><div class="s-nav"><b>● 홈</b><span>탐색</span><span>대화</span><span>비교</span><span>안내</span></div></div></div>
+  </div>
+
+  <h2>4. 결정해 주실 항목</h2>
+  <p class="lead">설명과 근거는 <code>docs/12_brand_renewal_proposal.md</code>에 있습니다.</p>
+  <table class="decide">
+    <tr><th>#</th><th>항목</th><th>제안</th></tr>
+    <tr><td>1</td><td>로고</td><td>B안(실루엣 바이트)을 주 로고로. A안은 고르지 않거나 큰 그래픽용 보조</td></tr>
+    <tr><td>2</td><td>색 체계</td><td>위 색 표 그대로 (짙은 녹색 #1E5631, 연두 바탕 #F1F7E6, 파랑 Primary는 그만 씀)</td></tr>
+    <tr><td>3</td><td>브랜드 녹색과 상태 녹색</td><td>상태 색은 그대로 두고 모양으로 구분 (꽉 찬 알약 = 브랜드, 테두리 사각 배지 = 상태)</td></tr>
+    <tr><td>4</td><td>하단 탭</td><td>홈(AI 검색) · 탐색(카테고리) · 대화 · 비교 · 안내</td></tr>
+    <tr><td>5</td><td>"AI" 표현</td><td>브랜드 문구는 "AI와 함께"를 쓰되, 입력창·응답에는 항상 "규칙 기반 시연판" 표시</td></tr>
+    <tr><td>6</td><td>예시 문장과 문장 해석</td><td>요청하신 예시 4개 중 지금 해석기가 제대로 읽는 것이 없음. 최소한의 단어 규칙 추가 여부</td></tr>
+    <tr><td>7</td><td>파일 구조</td><td>기존 js 파일은 이름 그대로 두고 search.js · chat.js를 추가, fonts/를 assets/fonts/로 이동</td></tr>
+  </table>
+</main>
+
+<script>
+/* ---------- 로고 그리기 (시안용: 글자는 Pretendard, e·a는 직접 그린 모양) ---------- */
+const COLORS = { green: '#1E5631', leaf: '#8CC63F', lime: '#F1F7E6', white: '#FFFFFF' };
+function glyphs(concept, ink, leaf) {
+  if (concept === 'A') return {
+    e: { w: 58, svg: `<g fill="none" stroke="${ink}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 72 H41 C46 72 51 69.5 54.5 65.5 C56 63.5 54.5 61.5 51.5 59 C46.5 55 39 53 28 53 C14.5 53 5 62 5 74.5 C5 87.5 14.5 95 28 95 C35.5 95 40 92.5 43.5 88.5 C45 86.8 47.5 86.5 49.5 88"/></g><circle cx="36.5" cy="62.5" r="3" fill="${ink}"/>` },
+    a: { w: 50, svg: `<g fill="none" stroke="${ink}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M24 60 C18 54.5 5.5 54 5.5 73.5 C5.5 88 14 94.5 25 94.5 C36 94.5 44.5 88 44.5 80"/><path d="M24 60 C30 54.5 44.5 54 44.5 73.5 V95" /></g><path d="M24 58 C24 52 25.5 48 28.5 45" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/><path d="M28.5 45 C33 36 44 35 49 38 C45 45.5 35 48 28.5 45 Z" fill="${leaf}"/>` },
+    weight: 500,
+  };
+  return {
+    e: { w: 59, svg: `<path fill="${ink}" fill-rule="evenodd" d="M29 48 C42 48 50 54 52 61 C54 63.5 57.5 66 57.5 68.5 C57.5 70.5 55 71.5 50.5 72 C51.8 73.2 51.5 75 49.5 75.5 L38 78.5 L50.5 84 C47 95 39 100.5 29 100.5 C14 100.5 2 90 2 74 C2 58.5 14 48 29 48 Z M14 68 C15 61.5 21 58 28 58 C35 58 40.5 61.5 41.5 68 Z"/>` },
+    a: { w: 51, svg: `<path fill="${ink}" fill-rule="evenodd" d="M25 56 C31 49 50 48.5 50 70 V100 H40 V96.5 C37 99.5 33 100.5 29.5 100.5 C27.5 100.5 26 99.5 25 99.5 C24 99.5 22.5 100.5 20.5 100.5 C9 100.5 1 91 1 75 C1 50 19 49 25 56 Z M25 70 C18 70 13.5 75 13.5 81 C13.5 87 18 91 24 91 C31 91 37 86.5 37 80 C37 74 32 70 25 70 Z"/><path d="M25 55 C25 50 26.5 46.5 29.5 44" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/><path d="M29.5 44 C34 35 45 34 50 37 C46 44.5 36 47 29.5 44 Z" fill="${leaf}"/>` },
+    weight: 700,
+  };
+}
+const measurer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+measurer.setAttribute('style', 'position:absolute;visibility:hidden;left:-9999px');
+document.body.appendChild(measurer);
+function textWidth(str, weight) {
+  measurer.innerHTML = `<text font-family="Pretendard" font-weight="${weight}" font-size="96">${str}</text>`;
+  return measurer.firstChild.getComputedTextLength();
+}
+function wordmark(concept, tone) {
+  const ink = tone === 'reverse' ? COLORS.white : COLORS.green;
+  const leaf = COLORS.leaf;
+  const g = glyphs(concept, ink, leaf);
+  const W = g.weight;
+  const gap = 3;
+  let x = 0; let out = '';
+  const text = (s) => { out += `<text x="${x}" y="100" font-family="Pretendard" font-weight="${W}" font-size="96" fill="${ink}">${s}</text>`; x += textWidth(s, W); };
+  const glyph = (k) => { x += gap; out += `<g transform="translate(${x} 0)">${g[k].svg}</g>`; x += g[k].w + gap; };
+  text('Gr'); glyph('e'); glyph('a'); text('ting');
+  return `<svg viewBox="-4 26 ${x + 8} 98" role="img" aria-label="Greating 로고 (${concept}안)">${out}</svg>`;
+}
+function favicon(kind, px) {
+  const s = 64;
+  let body;
+  if (kind === 'A') body = `<g fill="none" stroke="${COLORS.green}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 -42) scale(1)"><path d="M10 72 H40 C45 72 50 69.5 53.5 65.5 C55 63 53.5 60.5 50.5 58.5 C45.5 55 38 54 29 54 C16.5 54 8 62 8 74.5 C8 87 16.5 94 29 94 C36 94 40 91.5 43.5 87.5"/></g><circle cx="40" cy="22" r="4" fill="${COLORS.green}"/>`;
+  else if (kind === 'B') body = `<g transform="translate(5 -34.6) scale(.9)">${glyphs('B', COLORS.green, COLORS.leaf).e.svg}</g>`;
+  else body = `<g transform="translate(11.6 -22.4) scale(.8)">${glyphs('B', COLORS.green, COLORS.leaf).a.svg}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${s} ${s}"><rect width="64" height="64" rx="14" fill="${COLORS.lime}"/>${body}</svg>`;
+}
+document.fonts.ready.then(() => {
+  document.querySelectorAll('[data-logo]').forEach((el) => {
+    el.innerHTML = wordmark(el.dataset.logo, el.dataset.tone);
+    const svg = el.querySelector('svg');
+    if (el.dataset.size === 'header') svg.style.height = '26px';
+    if (el.dataset.size === 'phone') svg.style.height = '20px';
+    if (el.dataset.size) svg.style.width = 'auto';
+  });
+  document.querySelectorAll('[data-fav]').forEach((el) => {
+    el.innerHTML = [16, 32, 48].map((px) => `<figure><img class="px" width="${px * 4}" height="${px * 4}" alt="${px}px" src="data:image/svg+xml,${encodeURIComponent(favicon(el.dataset.fav, px))}"><figcaption>${px}px</figcaption></figure>`).join('')
+      + `<figure>${favicon(el.dataset.fav, 64)}<figcaption>원본</figcaption></figure>`;
+  });
+  // 4배 확대해도 실제 작은 픽셀이 보이도록: 작은 캔버스에 그린 뒤 확대
+  document.querySelectorAll('img.px').forEach((img) => {
+    const px = img.width / 4; const im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(im, 0, 0, px, px); img.src = c.toDataURL(); };
+    im.src = img.src;
+  });
+  document.querySelectorAll('[data-tab]').forEach((el) => { el.insertAdjacentHTML('afterbegin', favicon(el.dataset.tab, 16)); });
+  document.querySelectorAll('[data-mini]').forEach((el) => { el.innerHTML = `<svg width="14" height="14" viewBox="0 0 64 64"><g transform="translate(5 -34.6) scale(.9)">${glyphs('B', COLORS.green, COLORS.leaf).e.svg}</g></svg>`; });
+});
+/* ---------- 색 견본 (대비율은 WCAG 2.x 공식으로 계산) ---------- */
+function lum(hex) { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+function ratio(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return ((x + 0.05) / (y + 0.05)).toFixed(2); }
+const SW = [
+  ['brand', '#1E5631', '브랜드 녹색 · 버튼·선택·링크', [['흰 글자', '#FFFFFF', 4.5], ['연두 바탕 위', '#F1F7E6', 4.5]]],
+  ['brand-hover', '#163F24', '누름·호버', [['흰 글자', '#FFFFFF', 4.5]]],
+  ['brand-soft', '#DCEBD0', '연한 녹색 면 · 보조 버튼', [['브랜드 글자', '#1E5631', 4.5]]],
+  ['bg', '#F1F7E6', '페이지 바탕 (연한 연두)', [['본문 글자', '#1B2A20', 4.5], ['보조 글자', '#4A5A4F', 4.5]]],
+  ['bg-sub', '#E2EFCF', '구역 바탕 (부드러운 연두)', [['보조 글자', '#4A5A4F', 4.5]]],
+  ['surface', '#FFFFFF', '카드·입력창', [['본문 글자', '#1B2A20', 4.5], ['안내 글자', '#66736A', 4.5]]],
+  ['ivory', '#FBF8F0', '보조 · 조건 요약 상자', [['브랜드 글자', '#1E5631', 4.5]]],
+  ['beige', '#F1EADB', '보조 · 그림 바탕', [['보조 글자', '#4A5A4F', 4.5]]],
+  ['text', '#1B2A20', '본문 글자 (짙은 녹회색)', [['흰 바탕', '#FFFFFF', 4.5]]],
+  ['text-sub', '#4A5A4F', '보조 글자', [['연두 바탕', '#F1F7E6', 4.5]]],
+  ['border-strong', '#7C8A80', '입력창·칩 테두리', [['흰 바탕', '#FFFFFF', 3]]],
+  ['leaf', '#8CC63F', '로고 잎 · 장식 전용', [['흰 바탕', '#FFFFFF', 3]]],
+];
+document.getElementById('swatches').innerHTML = SW.map(([name, hex, role, checks]) => `
+  <div class="sw"><div class="chip" style="background:${hex}"></div><div><b>${name}</b>${hex}<br>${role}<br>
+  ${checks.map(([label, other, need]) => { const r = ratio(hex, other); const pass = r >= need; return `<span class="${pass ? 'ok' : 'bad'}">${pass ? '✓' : '✕'} ${label} ${r}</span>`; }).join('<br>')}</div></div>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 확대를 막지 않는다 (08 문서 10장). viewport-fit=cover: 아이폰 아래쪽 홈 막대 영역까지 앱 화면으로 쓴다 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F7E6">
+  <!-- 휴대폰 홈 화면에 추가하면 주소창 없이 앱처럼 열린다 -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Greating">
+  <title>Greating · AI와 함께 찾는 식품 성분 검색 (규칙 기반 시연)</title>
+  <meta name="claude:search" content="Greating은 내 몸과 식단에 맞는 가공식품을 대화로 찾는 식품 성분 검색 웹 앱 시제품입니다. 메인 화면의 입력창에 &quot;우유와 땅콩이 들어가지 않은 간식&quot;처럼 문장으로 말하면 대화 화면에서 이해한 조건(식단 유형·당류·알레르기 제외·카테고리)과 상품 카드를 보여 주고, 이어서 물으면 조건을 더하거나 바꿉니다. 지금은 실제 AI 모델이 아닌 규칙 기반 시연판입니다. 10개 대분류 카테고리, 채식 유형 8가지, 당류·감미료, 알레르기 필터와 최대 3개 상품 비교를 제공하며, 연한 연두 바탕에 짙은 초록 브랜드 색과 사과·옆얼굴 모양 로고를 씁니다. 모든 상품은 가상 데이터입니다.">
+  <meta name="description" content="Greating: 내 몸과 식단에 맞는 음식을 대화로 찾는 식품 성분 검색 (규칙 기반 시연판, 가상 데이터)">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-action="skip-to-main">본문으로 건너뛰기</a>
+
+  <!-- 넓은 화면(1080px 이상)에서만 보이는 소개 (08 문서 13장) -->
+  <aside class="desk-intro" aria-label="서비스 소개">
+    <img src="assets/logo/greating-wordmark.svg" alt="Greating" width="220" height="53">
+    <p class="desk-intro__msg">내 몸과 식단에 맞는 음식을<br>AI와 함께 찾는다</p>
+    <p class="desk-intro__note"><span class="rule-badge">규칙 기반 시연판</span><br>
+      지금은 실제 AI 모델이 연결되어 있지 않아요. 문장 속 낱말 규칙으로 조건을 읽고, 상품 판정은 정해진 규칙으로 해요.
+      모든 상품은 가상 데이터예요.</p>
+  </aside>
+
+  <div class="app">
+    <!-- 상단 바: js/views.js의 renderAppBar()가 채운다 -->
+    <header class="appbar" id="appbar"></header>
+
+    <!-- 화면이 그려지는 곳: js/app.js의 render()가 주소(#)에 맞춰 바꾼다 -->
+    <main id="main" class="app-main" tabindex="-1">
+      <p class="loading">데이터를 불러오는 중이에요…</p>
+    </main>
+
+    <!-- 비교함 바 (하단 탭 바로 위) -->
+    <div id="compare-bar" class="compare-bar" hidden></div>
+
+    <!-- 하단 탭: renderTabBar() -->
+    <div class="tabbar" id="tabbar"></div>
+
+    <!-- 토스트 알림: 화면 낭독기도 읽도록 aria-live 사용 -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <!-- 스크립트 순서가 중요하다: 아래 파일이 위 파일의 함수를 쓴다 -->
+  <script src="js/data.js"></script>
+  <script src="js/diet.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/nlParser.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

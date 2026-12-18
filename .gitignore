@@ -1,0 +1,22 @@
+# 운영체제·편집기 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# 비밀 정보: API 키·비밀번호는 절대 커밋하지 않는다 (README "나중에 실제 LLM을 붙이려면")
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 도구가 만드는 파일
+node_modules/
+*.log
+npm-debug.log*
+.netlify/
+.cache/
+tmp/
