@@ -172,7 +172,7 @@ eq('우유는 계속 알레르기 단어', pd('우유 없는 간식').cat, 'snac
   vm.runInContext(viewsSrc.match(/function dietConditionLabel\(c\) \{[\s\S]*?\n\}/)[0], ctx);
   const store = new Map();
   ctx.sessionStorage = { getItem: (k) => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)) };
-  for (const f of ['search.js','chat.js']) vm.runInContext(fs.readFileSync(path.join(ROOT,'js',f),'utf8'), ctx);
+  for (const f of ['search.js','chat.js','profile.js']) vm.runInContext(fs.readFileSync(path.join(ROOT,'js',f),'utf8'), ctx);
   const pc = (t) => { const r = ctx.parseQuery(t, P); const c = r.conditions;
     return { cat: c.subcategory || c.categoryGroup, diet: c.diet, sugar: c.sugar, ex: c.exclude, sort: c.sort, kw: c.keyword, hints: r.hints.length, miss: r.miss }; };
   eq('예시1 비건이면서 당류가 낮은 초콜릿', pc('비건이면서 당류가 낮은 초콜릿을 찾아줘.'),
@@ -219,6 +219,39 @@ eq('우유는 계속 알레르기 단어', pd('우유 없는 간식').cat, 'snac
   eq('대화: 저장 후 다시 불러오기', [loaded.messages.length, loaded.conditions.exclude], [4, ['milk','peanut']]);
   ctx.chatRemoveCondition(chat, 'allergen', 'peanut');
   eq('대화: 조건 칩 × → 빼고 다시 찾기', [chat.conditions.exclude, ctx.assistantLead(chat.messages[chat.messages.length - 1])], [['milk'], '[땅콩 제외] 조건을 빼고 다시 찾았어요.']);
+}
+
+
+// ---------- 내 식단 기준 · 성분표 확인 (규칙 기반) ----------
+{
+  const ls = new Map();
+  ctx.localStorage = { getItem: (k) => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: (k) => ls.delete(k) };
+  for (const f of ['label.js']) vm.runInContext(fs.readFileSync(path.join(ROOT,'js',f),'utf8'), ctx);
+  const prof = { diet: 'vegan', exclude: ['tree_nuts', 'crustacean'] };
+  ctx.saveProfile(prof);
+  eq('기준 저장·불러오기', ctx.loadProfile(), { diet: 'vegan', exclude: ['tree_nuts', 'crustacean'] });
+  ctx.clearProfile();
+  eq('기준 지우기', ctx.loadProfile(), null);
+  eq('이상한 값은 버림', ctx.cleanProfile({ diet: 'x', exclude: ['milk', 'zzz'] }), { diet: '', exclude: ['milk'] });
+
+  const r = ctx.analyzeLabel(vm.runInContext('LABEL_SAMPLE', ctx)); // const는 ctx 속성이 아니라서 직접 읽는다
+  eq('예시 라벨: 밀·우유 함유, 땅콩 교차', r.allergens, { wheat: 'contains', milk: 'contains', peanut: 'cross' });
+  eq('예시 라벨: 찾은 단어', r.hits.map((h) => h.word), ['밀가루', '밀', '전지분유', '땅콩']);
+  const chk = ctx.labelProfileCheck(r, prof);
+  eq('내 기준(비건+견과류+갑각류) → 불일치 2/3', [chk.verdict, chk.okCount, chk.total], ['mismatch', 2, 3]);
+  eq('땅콩 제외 기준 → 교차는 주의', ctx.labelProfileCheck(r, { diet: '', exclude: ['peanut'] }).verdict, 'caution');
+  eq('락토는 유제품 괜찮음', ctx.labelDietVerdict(r, 'lacto_vegetarian').verdict, 'ok');
+  eq('프루테리언은 단어표로 판단 어려움 (일치로 올리지 않음)', ctx.labelDietVerdict(r, 'fruitarian').verdict, 'unsure');
+  eq('메밀국수: 밀로 잘못 읽지 않음', Object.keys(ctx.analyzeLabel('메밀, 소금').allergens), ['buckwheat']);
+  eq('코코아버터는 유제품 아님', ctx.analyzeLabel('설탕, 코코아버터').groups, []);
+  eq('벌꿀 → 비건 아님, 락토 오보 괜찮음', [ctx.labelDietVerdict(ctx.analyzeLabel('벌꿀(국산)'), 'vegan').verdict, ctx.labelDietVerdict(ctx.analyzeLabel('벌꿀(국산)'), 'lacto_ovo_vegetarian').verdict], ['bad', 'ok']);
+  eq('카제인나트륨 → 유제품', ctx.analyzeLabel('카제인나트륨').allergens, { milk: 'contains' });
+
+  // 새 대화는 내 기준에서 시작
+  const chat = ctx.emptyChat();
+  ctx.chatSend(chat, '초콜릿', P, { diet: 'vegan', exclude: ['milk'] });
+  eq('내 기준 적용: 비건 + 우유 제외 + 초콜릿', [chat.conditions.diet, chat.conditions.exclude, chat.conditions.subcategory], ['vegan', ['milk'], 'snack_treat.chocolate']);
+  eq('내 기준 적용 안내 문장', ctx.assistantLead(chat.messages[1]).startsWith('내 기준을 함께 적용했어요'), true);
 }
 
 console.log(fail ? `\n${fail}개 실패` : '\n모두 통과');

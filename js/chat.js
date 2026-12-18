@@ -46,11 +46,14 @@ function pushMessage(chat, message) {
 }
 
 /** 사용자 메시지 → 검색 처리 → 도우미 응답을 대화에 더한다 */
-function chatSend(chat, text, products) {
+function chatSend(chat, text, products, profile = null) {
   const said = String(text || '').trim();
   if (!said) return chat;
   pushMessage(chat, { role: 'user', text: said });
-  const out = runSearchPipeline(said, chat.conditions, products);
+  // 새 대화의 첫 질문: 내 기준(profile.js)이 있으면 그 조건에서 시작한다
+  const fromProfile = !chat.conditions && hasProfile(profile);
+  const prev = chat.conditions || (fromProfile ? profileConditions(profile) : null);
+  const out = runSearchPipeline(said, prev, products, { fromProfile });
   chat.conditions = out.conditions;
   pushMessage(chat, {
     role: 'assistant',
@@ -58,6 +61,7 @@ function chatSend(chat, text, products) {
     extractor: out.extractor,
     understood: out.understood,
     followUp: chat.messages.filter((m) => m.role === 'assistant').length > 0,
+    fromProfile,
     reset: out.reset,
     keptPrevious: out.keptPrevious,
     removeAsked: out.removeAsked,
@@ -98,6 +102,10 @@ function assistantLead(msg) {
   }
   if (msg.keptPrevious) return '조건으로 바꿀 말을 찾지 못해서, 지금 조건을 그대로 두었어요.';
   if (msg.reset) return '조건을 처음부터 다시 정해서 찾았어요.';
+  if (!msg.followUp && msg.fromProfile) {
+    const added = msg.changes.filter((ch) => ch.kind === 'add').map((ch) => quote(ch.label));
+    return `내 기준을 함께 적용했어요.${added.length ? ` 여기에 ${added.join(', ')} 조건을 더해 찾아봤어요.` : ''}`;
+  }
   if (!msg.followUp) {
     if (!msg.understood) return msg.conditions.keyword ? `조건으로 바꿀 말은 없어서, 검색어 "${msg.conditions.keyword}"를 상품명·브랜드·원재료에서 찾았어요.` : '조건 없이 전체 상품을 보여 드려요.';
     return '이렇게 이해하고 찾아봤어요.';

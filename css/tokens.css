@@ -1,0 +1,39 @@
+/* =========================================================================
+   tokens.css — 디자인 명세 v2 (2026-12-18) 2장 값을 --me- 이름으로 옮김
+   원본 tokens/tokens.json·dist/web/tokens.css를 받으면 이 파일을 그 파일로 바꾼다.
+   ink = 글자·아이콘·선택 배경 / tint = 연한 배경
+   ========================================================================= */
+:root {
+  /* 식단 기준 (포함 조건) */
+  --me-diet-vegan-ink: #1e6b3a;       --me-diet-vegan-tint: #e4f3e8;
+  /* 알레르기 (제외 조건) */
+  --me-allergen-dairy-ink: #8a4b00;   --me-allergen-dairy-tint: #fdf0d8;
+  --me-allergen-gluten-ink: #6e4317;  --me-allergen-gluten-tint: #f5ebdd;
+  --me-allergen-nut-ink: #9a3a0e;     --me-allergen-nut-tint: #fde8db;
+  --me-allergen-shell-ink: #a3213a;   --me-allergen-shell-tint: #fde5ea;
+  --me-allergen-egg-ink: #6b5200;     --me-allergen-egg-tint: #fff4c7;
+  --me-allergen-soy-ink: #7d2a5c;     --me-allergen-soy-tint: #f8e5f0;
+  /* 명세 6종 밖, 이 앱 데이터의 8종 중 나머지 2종 (같은 이름 체계로 추가. 08 문서 13.7) */
+  --me-allergen-peanut-ink: #0f5c6b;  --me-allergen-peanut-tint: #dff3f6;
+  --me-allergen-buckwheat-ink: #4a4f57; --me-allergen-buckwheat-tint: #eceef1;
+  /* 판정 */
+  --me-status-ok-ink: #1d3a9e;        --me-status-ok-tint: #e8eeff;
+  --me-status-warn-ink: #7a4f00;      --me-status-warn-tint: #fff1cc;
+  --me-status-no-ink: #a1221b;        --me-status-no-tint: #fde7e6;
+  /* 주 버튼·AI (이 앱은 Greating 브랜드 초록을 주 버튼에 유지: 사용자 결정 2026-12-18) */
+  --me-brand-action-ink: #2449c4;     --me-brand-action-tint: #f1f4ff;
+  /* 중립 */
+  --me-ink: #16201b; --me-sub: #56635c; --me-line: #d6ddd9; --me-surface: #f3f6f4; --me-white: #ffffff;
+  /* 마스코트 전용 (칩·배지에 쓰지 않는다) */
+  --me-mascot-leaf: #5aa65c; --me-mascot-line: #3d7f42; --me-mascot-body: #d7ecc1; --me-mascot-blush: #f4a3a0;
+  /* 모서리 · 간격 · 크기 · 글자 · 모션 */
+  --me-radius-chip: 8px; --me-radius-tile: 14px; --me-radius-button: 14px; --me-radius-bubble: 16px;
+  --me-radius-card: 18px; --me-radius-sheet: 24px; --me-radius-pill: 999px;
+  --me-space-1: 4px; --me-space-2: 8px; --me-space-3: 12px; --me-space-4: 16px; --me-space-5: 24px;
+  --me-size-touch: 44px; --me-size-button: 48px; --me-size-chip: 30px; --me-size-icon: 20px; --me-size-icon-sm: 16px;
+  --me-font-caption: 12px; --me-font-label: 13px; --me-font-body: 14px; --me-font-button: 15px; --me-font-title: 18px; --me-font-display: 24px;
+  --me-motion-fast: 120ms; --me-motion-base: 200ms; --me-motion-slow: 320ms; --me-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --me-motion-fast: 0ms; --me-motion-base: 0ms; --me-motion-slow: 0ms; }
+}

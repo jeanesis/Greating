@@ -3,6 +3,8 @@
    화면 주소
      #/                     홈 (대화 입력창 · 예시 문장 · 식단 바로가기 · 카테고리)
      #/chat                 대화로 찾기 (대화 기록은 sessionStorage, chat.js)
+     #/profile?step=1|2     내 식단 기준 (식단 유형 → 알레르기). localStorage, profile.js
+     #/scan                 성분표 확인 (라벨 사진 + 원재료명 글을 규칙으로 확인, label.js)
      #/category?...&open=g  카테고리 (대분류 아코디언, 지금 조건 유지)
      #/search?...           검색 결과 (조건이 주소에 들어 있어 새로고침·뒤로 가기에도 유지)
      #/product/P006         상품 상세
@@ -31,6 +33,10 @@ const state = {
   currentHash: null,
   chat: null,               // 대화 (chat.js). 시작할 때 sessionStorage에서 불러온다
   scrollChatTo: null,       // 대화 화면을 그린 뒤 이 메시지 위치로 스크롤
+  profile: null,            // 내 식단 기준 (profile.js). 없으면 null
+  profileDraft: null,       // 기준 화면에서 고르는 중인 값 (저장 전)
+  scan: { text: '', result: null, photo: null }, // 성분표 확인: 적은 글, 분석 결과, 사진(이 기기 안에서만 미리보기)
+  scrollToResult: false,
 };
 
 const APP_NAME = 'Greating';
@@ -48,6 +54,8 @@ function parseRoute() {
   if (path === '/compare') return { name: 'compare', params };
   if (path === '/guide') return { name: 'guide', params };
   if (path === '/chat') return { name: 'chat', params };
+  if (path === '/profile') return { name: 'profile', params };
+  if (path === '/scan') return { name: 'scan', params };
   return { name: 'home', params };
 }
 
@@ -96,14 +104,32 @@ function render({ keepScroll = false } = {}) {
       quickCount: searchProducts(state.products, quickConditions).products.length,
       quickHref: searchHash(quickConditions),
       chatCount: state.chat.messages.length,
+      profile: state.profile,
     });
+  }
+
+  if (route.name === 'profile') {
+    const step = route.params.get('step') === '2' ? 2 : 1;
+    if (!state.profileDraft) state.profileDraft = structuredClone(state.profile || emptyProfile());
+    bar.title = '내 식단 기준';
+    bar.backHref = step === 2 ? '#/profile' : '#/';
+    bar.right = '<a class="btn-text appbar__skip" href="#/">건너뛰기</a>';
+    title = `내 식단 기준 · ${APP_NAME}`;
+    main.innerHTML = renderProfile({ draft: state.profileDraft, step, saved: hasProfile(state.profile) });
+  }
+
+  if (route.name === 'scan') {
+    bar.title = '성분표 확인';
+    bar.backHref = '#/';
+    title = `성분표 확인 · ${APP_NAME}`;
+    main.innerHTML = renderScan({ scan: state.scan, profile: state.profile });
   }
 
   if (route.name === 'chat') {
     bar.chatStarted = state.chat.messages.length > 0;
     title = `대화로 찾기 · ${APP_NAME}`;
     if (state.chat.conditions) state.lastConditions = state.chat.conditions;
-    main.innerHTML = renderChat({ chat: state.chat, products: state.products, compareIds: state.compareIds });
+    main.innerHTML = renderChat({ chat: state.chat, products: state.products, compareIds: state.compareIds, profile: state.profile });
   }
 
   if (route.name === 'category') {
@@ -207,6 +233,20 @@ function render({ keepScroll = false } = {}) {
     playPageTransition(route.name);
   }
   if (route.name === 'chat') afterChatRender(isNewPage);
+  if (route.name === 'scan' && state.scrollToResult) {
+    state.scrollToResult = false;
+    const box = document.getElementById('label-result');
+    if (box) { box.scrollIntoView({ block: 'start' }); box.focus({ preventScroll: true }); }
+  }
+}
+
+/* ---------- 성분표 확인 ---------- */
+
+function checkLabel(text) {
+  state.scan.text = text;
+  state.scan.result = text.trim() ? analyzeLabel(text) : null;
+  state.scrollToResult = Boolean(state.scan.result);
+  render({ keepScroll: true });
 }
 
 /* ---------- 화면 전환 (08 문서 13장: 탭은 흐려졌다 나타남, 상품 상세는 옆에서 밀려옴) ---------- */
@@ -241,7 +281,7 @@ function afterChatRender(isNewPage) {
 function sendChat(text) {
   const said = String(text || '').trim();
   if (!said) return;
-  chatSend(state.chat, said, state.products);
+  chatSend(state.chat, said, state.products, state.profile);
   const lastUser = [...state.chat.messages].reverse().find((m) => m.role === 'user');
   state.scrollChatTo = lastUser ? lastUser.id : null;
   if (parseRoute().name === 'chat') render({ keepScroll: true });
@@ -358,6 +398,37 @@ const actions = {
   // 주소(#)를 바꾸면 화면 이동으로 처리되므로, 주소는 그대로 두고 초점만 본문으로 옮긴다
   'skip-to-main': () => document.getElementById('main').focus(),
   'example': (el) => runSearchText(el.dataset.text),
+
+  // 내 식단 기준
+  'profile-diet': (el) => { state.profileDraft.diet = el.dataset.value; render({ keepScroll: true }); },
+  'profile-allergen': (el) => {
+    const key = el.dataset.value;
+    const list = state.profileDraft.exclude;
+    state.profileDraft.exclude = ALLERGEN_KEYS.filter((k) => (k === key ? !list.includes(k) : list.includes(k)));
+    render({ keepScroll: true });
+    const again = document.querySelector(`[data-action="profile-allergen"][data-value="${key}"]`);
+    if (again) again.focus();
+  },
+  'profile-next': () => navigate('#/profile?step=2'),
+  'profile-back': () => navigate('#/profile'),
+  'profile-save': () => {
+    const p = cleanProfile(state.profileDraft);
+    saveProfile(p);
+    state.profile = hasProfile(p) ? p : null;
+    state.profileDraft = null;
+    navigate('#/');
+    showToast(state.profile ? '내 기준을 저장했어요' : '고른 기준이 없어서 저장하지 않았어요');
+  },
+  'profile-clear': () => {
+    clearProfile();
+    state.profile = null;
+    state.profileDraft = emptyProfile();
+    render({ keepScroll: true });
+    showToast('저장한 기준을 지웠어요');
+  },
+
+  // 성분표 확인
+  'label-sample': () => checkLabel(LABEL_SAMPLE),
 
   // 대화
   'chat-example': (el) => sendChat(el.dataset.text),
@@ -537,6 +608,13 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
+  // 성분표 확인: 사진 고르기·찍기. 사진은 이 기기 안에서 미리보기만 하고 어디에도 보내지 않는다
+  if (event.target.dataset.action === 'scan-photo' && event.target.files && event.target.files[0]) {
+    if (state.scan.photo) URL.revokeObjectURL(state.scan.photo);
+    state.scan.photo = URL.createObjectURL(event.target.files[0]);
+    render({ keepScroll: true });
+    return;
+  }
   // 스위치: "정보 확인 불가 제품도 보기"
   if (event.target.dataset.action === 'filter-unknown') {
     state.draft.showUnknown = event.target.checked;
@@ -566,6 +644,11 @@ document.addEventListener('submit', (event) => {
     if (!text.trim()) { input.focus(); return; }
     input.value = '';
     sendChat(text);
+    return;
+  }
+  if (event.target.dataset.form === 'label') {
+    event.preventDefault();
+    checkLabel(event.target.elements.t.value);
     return;
   }
   if (event.target.dataset.form !== 'search') return;
@@ -607,6 +690,7 @@ window.addEventListener('hashchange', () => {
   }
   state.sheetOpen = false;
   state.catSheet = { open: false, group: '' };
+  if (parseRoute().name !== 'profile') state.profileDraft = null; // 기준 화면을 떠나면 저장 안 한 선택은 버린다
   if (state.openSheetAfterNav && parseRoute().name === 'search') {
     state.openSheetAfterNav = false;
     openFilterSheet('');
@@ -628,6 +712,7 @@ async function start() {
     CATEGORY_TOTALS = {};
     for (const p of data.products) CATEGORY_TOTALS[p.subcategory] = (CATEGORY_TOTALS[p.subcategory] || 0) + 1;
     state.chat = loadChat(); // 조건 정리에 코드표가 필요하므로 데이터를 읽은 뒤에 불러온다
+    state.profile = loadProfile();
     render();
   } catch (error) {
     console.error(error);

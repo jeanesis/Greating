@@ -39,7 +39,108 @@ const UI_ICON = {
   send: svgIcon('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>', 20),
   newChat: svgIcon('<path d="M12 5v14"/><path d="M5 12h14"/>', 20),
   explore: svgIcon('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
+  camera: svgIcon('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 22),
+  leaf: svgIcon('<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="m5 19 8-8"/>'),
+  sprout: svgIcon('<path d="M12 20v-8"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 10c0-3 2.5-5 6-5 0 3-2.5 5-6 5z"/>'),
+  bowl: svgIcon('<path d="M3 12h18c0 4-4 7-9 7s-9-3-9-7z"/><path d="M8 8.5c0-1.2 1-1.3 1-2.5M12 8.5c0-1.2 1-1.3 1-2.5M16 8.5c0-1.2 1-1.3 1-2.5"/>'),
+  none: svgIcon('<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>'),
+  user: svgIcon('<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'),
 };
+
+// 알레르기 8종 선 아이콘 (식단 기준 화면의 고르기 칸)
+const ALLERGEN_ICON = {
+  milk: '<path d="M8 3h8v3l2 3v12H6V9l2-3z"/><path d="M6 9h12"/>',
+  egg: '<ellipse cx="12" cy="13" rx="6" ry="8"/>',
+  soy: '<path d="M7 17c-2-2-2-6 1-8s5-1 6-3 5-1 5 3-4 6-6 7-4 3-6 1z"/>',
+  wheat: '<path d="M12 21V7"/><path d="M12 12c-2-1-3-3-3-5 2 1 3 3 3 5zM12 12c2-1 3-3 3-5-2 1-3 3-3 5zM12 17c-2-1-3-3-3-5 2 1 3 3 3 5zM12 17c2-1 3-3 3-5-2 1-3 3-3 5z"/>',
+  peanut: '<path d="M9 4a4 4 0 0 1 6 3c0 2-1 3-1 5s1 3 1 5a4 4 0 0 1-6 3 4 4 0 0 1-1-5c1-1 1-3 0-4a4 4 0 0 1 1-7z"/>',
+  tree_nuts: '<path d="M5 10h14c0-3-3-5-7-5s-7 2-7 5z"/><path d="M6 10c0 5 3 9 6 10 3-1 6-5 6-10"/><path d="M12 5V3"/>',
+  buckwheat: '<path d="M12 3 19 19H5z"/><path d="M12 9v6"/>',
+  crustacean: '<path d="M18 6c-6 0-12 4-12 9a4 4 0 0 0 4 4c3 0 4-2 6-2"/><path d="M18 6c1 3-1 6-4 7"/><path d="m10 19-2 2M13 17l-1 3"/>',
+};
+const allergenIcon = (key, size = 24) => svgIcon(ALLERGEN_ICON[key] || ALLERGEN_ICON.milk, size);
+
+/* -------------------------------------------------------------------------
+   브로리: 설명이 필요한 곳에 나오는 브로콜리 캐릭터 (2026-12-18 사용자 요청, 08 문서 13.7)
+   표정은 mascot() 설명 참고
+   ------------------------------------------------------------------------- */
+const MASCOT_FLORETS = [[18, 25, 10], [27, 15, 11], [39, 15, 11], [47, 25, 10], [32, 25, 12]];
+/**
+ * 임시 그림: 원본 assets/mascot/brori-*.svg를 받으면 이 함수만 그 파일을 쓰도록 바꾼다 (디자인 명세 v2 6장).
+ * mood (명세 6장): 'hi' 인사·온보딩 | 'think' 생각 중 | 'happy' 모두 일치·추천 | 'warn' 주의·불일치 | 'sorry' 모름·오류
+ * 주의·불일치에는 웃는 표정을 쓰지 않는다. 오른쪽 위 파란 반짝이 = 도우미 표시.
+ */
+function mascot(size = 48, mood = 'hi') {
+  const ink = '#16201b';
+  const circles = (extra) => MASCOT_FLORETS.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${extra}/>`).join('');
+  const line = (d, w = 1.8) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const faces = {
+    hi: line('M28.5 47q3.5 3.4 7 0'),
+    happy: line('M27.5 46.2q4.5 5 9 0') + '<path d="M28.6 47.2q3.4 3 6.8 0z" fill="#c2564f"/>',
+    think: line('M29.5 48.5h5'),
+    warn: line('M28.5 49.5q3.5-2.6 7 0') + line('M24.5 37.6l3.6 1.2M39.5 37.6l-3.6 1.2', 1.6),
+    sorry: line('M28.5 49.8q3.5-2.2 7 0') + line('M24.8 38.8l3.4-1M39.2 38.8l-3.4-1', 1.6),
+  };
+  const eyes = mood === 'happy'
+    ? line('M24.8 42.5q2.2-2.4 4.4 0M34.8 42.5q2.2-2.4 4.4 0', 1.9)
+    : `<circle cx="27" cy="42" r="2.5" fill="${ink}"/><circle cx="37" cy="42" r="2.5" fill="${ink}"/>
+       <circle cx="27.8" cy="41.2" r=".8" fill="#fff"/><circle cx="37.8" cy="41.2" r=".8" fill="#fff"/>`;
+  return `<svg class="mascot mascot--${mood}" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" focusable="false">
+    <rect x="19" y="26" width="26" height="35" rx="13" fill="#d7ecc1" stroke="#3d7f42" stroke-width="1.6"/>
+    ${circles('fill="#5aa65c" stroke="#3d7f42" stroke-width="3.2"')}
+    ${circles('fill="#5aa65c"')}
+    <circle cx="23" cy="13" r="3.2" fill="#7cc07a"/><circle cx="37" cy="10" r="3.2" fill="#7cc07a"/><circle cx="46" cy="21" r="2.6" fill="#7cc07a"/><circle cx="31" cy="22" r="2.4" fill="#7cc07a"/>
+    ${eyes}
+    <ellipse cx="23" cy="47" rx="2.8" ry="1.8" fill="#f4a3a0"/><ellipse cx="41" cy="47" rx="2.8" ry="1.8" fill="#f4a3a0"/>
+    ${faces[mood] || faces.hi}
+    <path d="M57 3.5l1.3 3.4 3.4 1.3-3.4 1.3L57 12.9l-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#2449c4"/>
+  </svg>`;
+}
+
+/* ---------- 판정 배지 · 조건 칩 (디자인 명세 v2 1장 3·4·5번) ---------- */
+
+// 판정 아이콘: 일치 = 원 안의 체크, 주의 = 삼각형 !, 불일치 = 팔각형 ×
+const STATUS_ICON = {
+  ok: svgIcon('<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/>', 16),
+  warn: svgIcon('<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.01"/>', 16),
+  no: svgIcon('<path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>', 16),
+};
+/** state: 'ok' | 'warn' | 'no'. text 예: "조건 3/3 일치", "주의 · 2/3", "불일치 · 1/3" */
+function statusBadge(state, text) {
+  return `<span class="me-badge me-badge--${state}">${STATUS_ICON[state]}<span>${esc(text)}</span></span>`;
+}
+function verdictText(state, ok, total) {
+  if (state === 'ok') return `조건 ${ok}/${total} 일치`;
+  if (state === 'warn') return `주의 · ${ok}/${total}`;
+  return `불일치 · ${ok}/${total}`;
+}
+
+/** 알레르기 아이콘 위 사선 (제외 조건) */
+function slashedIcon(key, size = 16) {
+  return `<span class="slashed">${allergenIcon(key, size)}</span>`;
+}
+/** 포함 조건 칩 (식단): 초록 tint + 잎/새싹 아이콘 */
+function includeChip(dietKey, { selected = false } = {}) {
+  const icon = DIET_CARD[dietKey] && DIET_CARD[dietKey].icon === 'leaf' ? UI_ICON.leaf : UI_ICON.sprout;
+  return `<span class="me-chip me-chip--diet ${selected ? 'is-selected' : ''}">${icon}<span>${esc(dietShort(dietKey))}</span></span>`;
+}
+/** 제외 조건 칩 (알레르기): 성분 tint + 사선 아이콘 + "○○ 없음" */
+function excludeChip(key, { selected = false } = {}) {
+  return `<span class="me-chip me-chip--al ${selected ? 'is-selected' : ''}" data-al="${key}">${slashedIcon(key)}<span>${esc(allergenLabel(key))} 없음</span></span>`;
+}
+/** 복합 조건: 칩 사이에 "+" (AND) */
+function chipsWithPlus(chips) {
+  return chips.join('<span class="me-plus" aria-label="그리고">+</span>');
+}
+function profileChips(p) {
+  if (!p) return '';
+  return chipsWithPlus([...(p.diet ? [includeChip(p.diet)] : []), ...p.exclude.map((k) => excludeChip(k))]);
+}
+
+/** 브로리 + 말풍선 (html은 이미 이스케이프된 문자열) */
+function mascotSay(html, { mood = 'hi', size = 48, className = '' } = {}) {
+  return `<div class="mascot-say ${className}">${mascot(size, mood)}<div class="mascot-say__bubble">${html}</div></div>`;
+}
 
 // 대분류 선 아이콘 (codes.categoryGroups[].icon). 사진·이모지는 쓰지 않는다 (11 문서 1.2)
 const CATEGORY_ICON = {
@@ -469,6 +570,7 @@ function shelf(id, title, desc, products, moreHref) {
 function chatComposer({ id, variant = 'hero', value = '' }) {
   return `
     <form class="composer composer--${variant}" data-form="chat">
+      <a class="composer__cam" href="#/scan" aria-label="성분표 사진으로 확인하기" title="성분표 확인">${UI_ICON.camera}</a>
       <label class="visually-hidden" for="${id}">찾는 음식과 조건을 문장으로 적기</label>
       <textarea class="composer__input" id="${id}" name="q" rows="${variant === 'hero' ? 2 : 1}" autocomplete="off"
         enterkeyhint="send" placeholder="어떤 음식을 찾고 있나요?" aria-describedby="${id}-hint">${esc(value)}</textarea>
@@ -485,7 +587,23 @@ function exampleList(action = 'chat-example', list = EXAMPLE_SENTENCES) {
     </button>`).join('');
 }
 
-function renderHome({ products, quick, quickCount, quickHref, chatCount = 0 }) {
+/** 홈의 '내 기준' 상자 (없으면 브로리가 정하자고 권한다) */
+function myStandardBox(profile, products) {
+  if (!hasProfile(profile)) {
+    return mascotSay(`브로리에게 <strong>내 식단 기준</strong>을 알려 주세요. 대화와 성분표 확인에 함께 써요.
+      <a class="mascot-say__link" href="#/profile">기준 정하기 ›</a>`, { size: 44, className: 'mascot-say--home', mood: 'hi' });
+  }
+  const c = profileConditions(profile);
+  const count = searchProducts(products, c).products.length;
+  return `
+    <div class="my-std">
+      <div class="my-std__head"><strong>내 기준 ${profileItems(profile).length}개 · ${count}개</strong><a class="more-link" href="#/profile">수정</a></div>
+      <div class="my-std__chips">${profileChips(profile)}</div>
+      <a class="btn btn-primary btn-block" href="${searchHash(c)}"><span>내 기준으로 찾기 (<span class="count">${count}</span>개)</span></a>
+    </div>`;
+}
+
+function renderHome({ products, quick, quickCount, quickHref, chatCount = 0, profile = null }) {
   const counts = {};
   const subCounts = {};
   for (const p of products) {
@@ -524,6 +642,7 @@ function renderHome({ products, quick, quickCount, quickHref, chatCount = 0 }) {
         ${chatCount ? '<a class="chip chip--link" href="#/chat">이어서 대화하기 ›</a>' : ''}
         ${HOME_EXAMPLES.map((text) => `<button type="button" class="chip" data-action="chat-example" data-text="${esc(text)}">${esc(text)}</button>`).join('')}
       </div>
+      ${myStandardBox(profile, products)}
     </section>
 
     <section class="home-section home-section--cats" aria-labelledby="cat-title">
@@ -562,6 +681,8 @@ function renderHome({ products, quick, quickCount, quickHref, chatCount = 0 }) {
     <section class="home-section" aria-labelledby="explore-title">
       <h2 id="explore-title">둘러보기</h2>
       <nav class="explore-menu" aria-label="둘러보기">
+        <a href="#/scan">${UI_ICON.camera}<span><strong>성분표 확인</strong><small>라벨 사진을 보며 원재료명 확인</small></span>${UI_ICON.chevronRight}</a>
+        <a href="#/profile">${UI_ICON.user}<span><strong>내 식단 기준</strong><small>식단 유형 · 피할 알레르기</small></span>${UI_ICON.chevronRight}</a>
         <a href="#/category">${UI_ICON.category}<span><strong>카테고리로 찾기</strong><small>10개 대분류 · 중분류</small></span>${UI_ICON.chevronRight}</a>
         <a href="#/search">${UI_ICON.search}<span><strong>전체 상품 목록</strong><small>필터·정렬로 직접 고르기</small></span>${UI_ICON.chevronRight}</a>
         <a href="#/compare">${UI_ICON.compare}<span><strong>상품 비교</strong><small>최대 3개 나란히 보기</small></span>${UI_ICON.chevronRight}</a>
@@ -643,8 +764,8 @@ function chatAssistantMessage(msg, { latest, products, compareIds }) {
   return `
     <article class="msg msg--assistant" aria-label="검색 도우미 답변">
       <header class="msg__head">
-        <img class="msg__avatar" src="assets/logo/greating-symbol.svg" alt="" width="28" height="28">
-        <strong>Greating 검색 도우미</strong>
+        <span class="msg__avatar">${mascot(34, latest && !total ? 'sorry' : 'hi')}</span>
+        <strong>브로리</strong><span class="caption">검색 도우미</span>
         <span class="rule-badge" title="실제 AI 모델이 아니라 정해진 낱말 규칙으로 조건을 읽었어요">${esc(msg.extractor ? msg.extractor.label : '규칙 기반')}</span>
       </header>
       <p class="msg__lead">${esc(assistantLead(msg))}</p>
@@ -654,7 +775,7 @@ function chatAssistantMessage(msg, { latest, products, compareIds }) {
     </article>`;
 }
 
-function renderChat({ chat, products, compareIds }) {
+function renderChat({ chat, products, compareIds, profile = null }) {
   const lastAssistant = [...chat.messages].reverse().find((m) => m.role === 'assistant');
   const messages = chat.messages.map((m) => (m.role === 'user'
     ? `<div class="msg msg--user" data-msg="${m.id}"><p>${esc(m.text)}</p></div>`
@@ -662,9 +783,10 @@ function renderChat({ chat, products, compareIds }) {
 
   const empty = `
     <div class="chat-empty">
-      <img src="assets/logo/greating-symbol.svg" alt="" width="56" height="52">
+      ${mascot(76)}
       <h1>어떤 음식을 찾고 있나요?</h1>
       <p class="sub">원하는 식단과 성분 조건을 자유롭게 이야기해 보세요.</p>
+      ${hasProfile(profile) ? `<p class="small chat-empty__std">내 기준(${esc(profileItems(profile).map((i) => i.label).join(' · '))})을 함께 적용해요 · <a href="#/profile">편집</a></p>` : ''}
       <div class="suggestions">${exampleList()}</div>
     </div>`;
 
@@ -938,7 +1060,7 @@ function dietInfoPanel(type) {
   const list = (items, icon) => items.map((x) => `<li><span aria-hidden="true">${icon}</span> ${esc(x)}</li>`).join('');
   return `
     <div class="info-panel" id="info-${type}">
-      <p class="info-panel__title">${esc(dietLabel(type))}</p>
+      <p class="info-panel__title">${mascot(30)}<span>${esc(dietLabel(type))}</span></p>
       <p>${esc(info.summary)}</p>
       <dl class="eat-list">
         <dt>먹어요</dt><dd><ul>${list(info.eats, ICON.check)}</ul></dd>
@@ -954,7 +1076,7 @@ function sugarInfoPanel(key) {
   const threshold = sugarThresholdText(key);
   return `
     <div class="info-panel" id="info-${key}">
-      <p class="info-panel__title">${esc(info.label)} <span class="caption">· 기준: ${esc(info.looksAt)}</span></p>
+      <p class="info-panel__title">${mascot(30)}<span>${esc(info.label)} <span class="caption">· 기준: ${esc(info.looksAt)}</span></span></p>
       <p>${esc(info.summary)}</p>
       ${threshold ? `<p class="small">기준: 당류 ${esc(threshold)}</p>` : ''}
       ${info.note ? `<p class="caption">${esc(info.note)}</p>` : ''}
@@ -1182,6 +1304,7 @@ function renderSearch({ conditions: c, said, miss, hints = [], result, draft, sh
   const body = result.products.length
     ? `<div class="card-grid">${cards}</div>`
     : `<div class="empty-state">
+         ${mascot(72, 'sorry')}
          <p class="result-count">조건에 맞는 제품이 없어요</p>
          ${hiddenNote}
          <button type="button" class="btn btn-outline" data-action="clear-all">조건 초기화</button>
@@ -1728,6 +1851,7 @@ function dietGuideTable() {
 function renderGuide({ meta, productCount }) {
   return `
     <div class="page-pad guide">
+      ${mascotSay('안녕하세요, <strong>브로리</strong>예요! 화면의 표시가 무슨 뜻인지, 상품을 어떤 규칙으로 판정하는지 알려 드릴게요.', { className: 'guide__hello' })}
       <section class="detail-section">
         <h2>정보 표시 방법</h2>
         ${legendHtml()}
@@ -1771,5 +1895,163 @@ function renderGuide({ meta, productCount }) {
         <p>${esc(meta.disclaimer)}</p>
         <p class="small sub" style="margin-top:8px">상품 ${productCount}개 · ${esc(meta.nutritionBasisRule)}</p>
       </section>
+    </div>`;
+}
+
+
+/* =========================================================================
+   9. 내 식단 기준 (#/profile) — 1단계 식단 유형, 2단계 피할 알레르기 (09 문서 12장)
+   ========================================================================= */
+
+function levelDots(n) {
+  return `<span class="dots" aria-label="가리는 정도 5단계 중 ${n}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5 - n)}</span>`;
+}
+
+function renderProfile({ draft, step, saved }) {
+  const progress = `<div class="onb__progress" role="progressbar" aria-label="진행" aria-valuemin="1" aria-valuemax="2" aria-valuenow="${step}"><span style="width:${step === 1 ? 50 : 100}%"></span></div>`;
+  const note = `<p class="caption onb__note">고른 기준은 <strong>이 기기(브라우저)에만</strong> 저장돼요. 서버로 보내지 않아요.
+    ${saved ? '<button type="button" class="btn-text" data-action="profile-clear">저장한 기준 지우기</button>' : ''}</p>`;
+  if (step === 1) {
+    const card = (key, name, desc, icon, level) => {
+      const on = draft.diet === key;
+      return `
+        <button type="button" class="diet-card ${on ? 'is-on' : ''}" role="radio" aria-checked="${on}" data-action="profile-diet" data-value="${key}">
+          <span class="diet-card__icon">${UI_ICON[icon]}</span>
+          <span class="diet-card__text"><strong>${esc(name)}</strong><small>${esc(desc)}</small></span>
+          ${level === null ? '' : levelDots(level)}
+        </button>`;
+    };
+    return `
+      <div class="onb">
+        ${progress}
+        ${mascotSay('안녕하세요, <strong>브로리</strong>예요!<br>평소 어떤 기준으로 드세요?', { size: 72 })}
+        <p class="caption onb__legend">점은 <strong>가리는 음식이 얼마나 많은지</strong>를 뜻해요. 좋고 나쁨이 아니에요.</p>
+        <div class="diet-cards" role="radiogroup" aria-label="식단 기준 (하나 선택)">
+          ${DIET_KEYS.map((key) => card(key, dietShort(key), DIET_CARD[key].desc, DIET_CARD[key].icon, DIET_CARD[key].level)).join('')}
+          ${card('', '특별한 기준 없어요', '식단은 고르지 않고 알레르기만 정해요', 'none', null)}
+        </div>
+        <a class="small more-link" href="#/guide">식단 유형 자세히 보기 ›</a>
+        ${note}
+      </div>
+      <div class="action-bar"><button type="button" class="btn btn-primary" data-action="profile-next">다음 · 알레르기 고르기</button></div>`;
+  }
+  return `
+    <div class="onb">
+      ${progress}
+      ${mascotSay('피해야 하는 <strong>알레르기 성분</strong>이 있나요?<br>여러 개 고를 수 있어요. 없으면 그냥 저장하세요.')}
+      <div class="allergen-tiles">
+        ${ALLERGEN_KEYS.map((key) => {
+          const on = draft.exclude.includes(key);
+          return `<button type="button" class="allergen-tile ${on ? 'is-on' : ''}" data-al="${key}" aria-pressed="${on}" data-action="profile-allergen" data-value="${key}">
+            <span class="allergen-tile__icon">${on ? slashedIcon(key, 28) : allergenIcon(key, 28)}</span>
+            <strong>${esc(allergenLabel(key))}</strong>
+            <small>${on ? `${ICON.check} 제외 중` : '탭해서 제외'}</small>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="onb__summary">
+        <p class="small onb__summary-title"><strong>적용될 조건 ${profileItems(draft).length}개</strong></p>
+        <div class="my-std__chips">${profileItems(draft).length ? profileChips(draft) : '<span class="small sub">아직 고른 것이 없어요</span>'}</div>
+      </div>
+      ${note}
+    </div>
+    <div class="action-bar">
+      <button type="button" class="btn btn-outline" data-action="profile-back">이전</button>
+      <button type="button" class="btn btn-primary" data-action="profile-save">저장하기</button>
+    </div>`;
+}
+
+/* =========================================================================
+   10. 성분표 확인 (#/scan) — 라벨 사진 + 원재료명 글을 규칙으로 확인 (09 문서 12장)
+   사진 속 글자를 자동으로 읽지 않는다 (OCR 없음). 화면에 그렇게 밝힌다.
+   ========================================================================= */
+
+function highlightLabel(result) {
+  let html = '';
+  let at = 0;
+  for (const h of result.hits) {
+    html += esc(result.text.slice(at, h.start));
+    const what = h.allergen ? allergenLabel(h.allergen) : FOOD_GROUP_LABEL[h.group];
+    const kind = h.kind === 'cross' ? 'cross' : h.allergen ? 'contains' : 'animal';
+    html += `<mark class="lmark lmark--${kind}" ${h.allergen ? `data-al="${h.allergen}"` : ''} title="${esc(what)}${h.kind === 'cross' ? ' (같은 시설 · 혼입 가능)' : ''}">${esc(h.word)}</mark>`;
+    at = h.end;
+  }
+  return html + esc(result.text.slice(at));
+}
+
+function labelResultHtml(result, profile) {
+  const words = [...new Set(result.hits.map((h) => h.word))];
+  const check = hasProfile(profile) ? labelProfileCheck(result, profile) : null;
+  const state = check ? { match: 'ok', caution: 'warn', mismatch: 'no' }[check.verdict] : null;
+  const mood = !check ? (words.length ? 'warn' : 'think') : state === 'ok' ? 'happy' : 'warn';
+  const chips = [
+    ...Object.entries(result.allergens).map(([key, kind]) => (kind === 'contains'
+      ? `<span class="me-chip me-chip--al is-selected" data-al="${key}">${allergenIcon(key, 16)}<span>${esc(allergenLabel(key))} 함유</span></span>`
+      : `<span class="me-chip me-chip--al" data-al="${key}">${STATUS_ICON.warn}<span>${esc(allergenLabel(key))} 교차</span></span>`)),
+    ...result.groups.filter((g) => !['dairy', 'egg'].includes(g) && !(g === 'fish_seafood' && result.allergens.crustacean))
+      .map((g) => `<span class="me-chip me-chip--animal">${STATUS_ICON.no}<span>${esc(FOOD_GROUP_LABEL[g])} 들어 있음</span></span>`),
+  ].join('');
+  const rowState = { ok: 'ok', bad: 'no', warn: 'warn', unsure: 'warn' };
+  const rowText = { ok: '표기상 괜찮아요', no: '맞지 않아요', warn: '확인이 필요해요' };
+  const row = (labelHtml, st, note) => `<li class="vrow">${labelHtml}<span class="vrow__state vrow__state--${st}">${STATUS_ICON[st]}<span>${rowText[st]}${note ? ` <small>${esc(note)}</small>` : ''}</span></span></li>`;
+  const dietRows = DIET_KEYS.map((key) => {
+    const d = labelDietVerdict(result, key);
+    const st = rowState[d.verdict];
+    const note = d.verdict === 'bad' ? d.groups.map((g) => FOOD_GROUP_LABEL[g]).join('·') : d.verdict === 'unsure' ? '단어표로 가릴 수 없음' : '';
+    return row(includeChip(key), st, note);
+  }).join('');
+  const myRows = check ? check.items.map((i, n) => {
+    const chip = profile.diet && n === 0 ? includeChip(profile.diet) : excludeChip(profile.exclude[profile.diet ? n - 1 : n]);
+    return row(chip, rowState[i.state], i.state === 'ok' ? '' : i.note);
+  }).join('') : '';
+  const altConditions = hasProfile(profile) ? profileConditions(profile)
+    : normalizeConditions({ ...emptyConditions(), exclude: ALLERGEN_KEYS.filter((k) => result.allergens[k] === 'contains') });
+  const today = new Date();
+
+  return `
+    <section class="label-result me-sheet" aria-labelledby="label-result-title" id="label-result" tabindex="-1">
+      <div class="me-sheet__grip" aria-hidden="true"></div>
+      <div class="label-result__head">
+        ${mascot(44, mood)}
+        <div><h2 id="label-result-title">${words.length ? `성분 ${words.length}개를 찾았어요` : '단어표에서 걸리는 성분을 찾지 못했어요'}</h2>
+        <p class="caption">근거: 입력한 원재료명 · ${today.getMonth() + 1}/${today.getDate()} 확인 · <span class="rule-badge">규칙 기반</span></p></div>
+      </div>
+      ${check ? statusBadge(state, verdictText(state, check.okCount, check.total)) : ''}
+      ${chips ? `<div class="lchips">${chips}</div>` : ''}
+      <p class="label-text">${highlightLabel(result)}</p>
+      ${check ? `<h3 class="mini-title">내 기준으로 보면</h3><ul class="vlist">${myRows}</ul>`
+        : `<p class="small sub">내 기준을 정하면 조건마다 맞는지 보여 드려요. <a href="#/profile">기준 정하기 ›</a></p>`}
+      <h3 class="mini-title">식단 기준별로 보면</h3>
+      <ul class="vlist">${dietRows}</ul>
+      <p class="caption">단어표에 있는 원재료만 확인해요. 같은 시설 제조·표기 누락은 "주의"로 보여요. 결과는 표기 기준이며, 최종 확인은 포장 라벨에서 해 주세요.</p>
+      <a class="btn btn-primary btn-block" href="${searchHash(altConditions)}">조건 맞는 대안 보기</a>
+    </section>`;
+}
+
+function renderScan({ scan, profile }) {
+  const corners = ['tl', 'tr', 'bl', 'br'].map((c) => `<span class="scan-cam__corner scan-cam__corner--${c}" aria-hidden="true"></span>`).join('');
+  return `
+    <h1 class="visually-hidden">성분표 확인</h1>
+    <div class="scan-cam">
+      ${scan.photo ? `<img class="scan-cam__photo" src="${esc(scan.photo)}" alt="고른 라벨 사진">` : ''}
+      ${corners}
+      ${scan.photo ? '' : '<p class="scan-cam__hint">라벨의 <strong>원재료명</strong> 부분이<br>네모 안에 들어오게 찍어 주세요</p>'}
+      <label class="scan-cam__btn">${UI_ICON.camera}<span>${scan.photo ? '다시 찍기' : '사진 찍기 · 고르기'}</span>
+        <input type="file" accept="image/*" capture="environment" class="visually-hidden" data-action="scan-photo">
+      </label>
+    </div>
+    <div class="page-pad scan-body">
+      ${mascotSay(`사진 속 글자를 자동으로 읽는 기능은 <strong>아직 준비 중</strong>이에요.
+        사진을 보면서 <strong>원재료명을 아래에 적어</strong> 주시면, 정해진 단어 규칙으로 성분을 찾아 드려요.
+        <span class="rule-badge">규칙 기반</span>`, { size: 44, mood: 'think' })}
+      <form class="label-form" data-form="label">
+        <label class="label-form__label" for="label-text">원재료명</label>
+        <textarea id="label-text" name="t" rows="4" placeholder="예: 밀가루(밀), 설탕, 전지분유, 땅콩 사용 제품과 같은 제조시설에서 제조">${esc(scan.text)}</textarea>
+        <div class="label-form__actions">
+          <button type="button" class="btn btn-outline" data-action="label-sample">예시 라벨 넣기</button>
+          <button type="submit" class="btn btn-primary">성분 확인</button>
+        </div>
+      </form>
+      ${scan.result ? labelResultHtml(scan.result, profile) : ''}
     </div>`;
 }

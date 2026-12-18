@@ -121,12 +121,13 @@ function relaxSuggestions(c, products) {
 /**
  * 메시지 하나를 처리한다.
  * @param {string} message
- * @param {object|null} prev  이전 조건 (새 대화면 null)
+ * @param {object|null} prev  이전 조건 (새 대화면 null, 내 기준이 있으면 그 조건)
+ * @param {{fromProfile?: boolean}} opts  prev가 '내 기준'이면 true: 조건으로 못 읽은 말도 검색어로 쓴다
  * @param {object[]} products
  * @returns {{ extractor, understood, reset, conditions, changes, miss, hints, removeAsked, keptPrevious }}
  *   conditions 는 그대로 JSON으로 저장·전송할 수 있는 검색 조건이다.
  */
-function runSearchPipeline(message, prev, products) {
+function runSearchPipeline(message, prev, products, { fromProfile = false } = {}) {
   const text = String(message || '').trim();
   const reset = Boolean(prev) && CHAT_RESET_PATTERN.test(text);
   const base = prev && !reset ? prev : null;
@@ -137,7 +138,7 @@ function runSearchPipeline(message, prev, products) {
   let keptPrevious = false;
   if (!base) {
     conditions = normalizeConditions(cloneConditions(parsed.conditions));
-  } else if (!parsed.understood) {
+  } else if (!parsed.understood && !fromProfile) {
     // 이어서 묻는데 조건으로 바꿀 말이 없으면 이전 조건을 그대로 둔다 ("고마워" → 검색어 "고마워"가 되지 않게)
     conditions = cloneConditions(base);
     keptPrevious = true;
